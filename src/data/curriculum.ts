@@ -103,6 +103,20 @@ export const curriculum: Term[] = [
   },
   {
     slug: "second-term", name: "Second Term", subjects: [
+      // Lagos State unified scheme, SSS1 Second Term (English Studies). For every department.
+      { slug: "english", name: "English Language", weeks: [
+        { slug: "week-1", label: "Week 01", topic: "Traditional religion words; tense forms; supporting details" },
+        { slug: "week-2", label: "Week 02", topic: "Christian religion words; complex tenses; the informal letter" },
+        { slug: "week-3", label: "Week 03", topic: "Islamic religion words; syllabic /l/; tenses in use" },
+        { slug: "week-4", label: "Week 04", topic: "Syllabic /n/; signal words; informal letter language" },
+        { slug: "week-5", label: "Week 05", topic: "Religious expressions; stress on two-syllable words; dictation" },
+        { slug: "week-6", label: "Week 06", topic: "Mood, tone and purpose; complex sentences" },
+        { slug: "week-7", label: "Week 07", topic: "Advertising words; three-syllable stress; the semi-formal letter" },
+        { slug: "week-8", label: "Week 08", topic: "Mood and tone in poems and debates; adverbial clauses" },
+        { slug: "week-9", label: "Week 09", topic: "Stock exchange words; four-syllable stress; compound sentences" },
+        { slug: "week-10", label: "Week 10", topic: "Following directions; record keeping; sentence types" },
+        { slug: "weeks-11-12", label: "Weeks 11–12", topic: "Revision & examination" },
+      ] },
       // Lagos State unified scheme, SSS1 Second Term. Technology department only, as in First Term.
       { slug: "further-mathematics", name: "Further Mathematics", excludedStreams: ["medical", "arts", "business"], weeks: [
         { slug: "weeks-1-2", label: "Weeks 01–02", topic: "Trigonometric ratios of special angles; logical reasoning" },

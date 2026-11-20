@@ -72,6 +72,17 @@ import { fm2Week6 } from "./further-mathematics/second-term/week-6";
 import { fm2Week7 } from "./further-mathematics/second-term/week-7";
 import { fm2Week8 } from "./further-mathematics/second-term/week-8";
 import { fm2Weeks912 } from "./further-mathematics/second-term/weeks-9-12";
+import { eng2Week1 } from "./english/second-term/week-1";
+import { eng2Week2 } from "./english/second-term/week-2";
+import { eng2Week3 } from "./english/second-term/week-3";
+import { eng2Week4 } from "./english/second-term/week-4";
+import { eng2Week5 } from "./english/second-term/week-5";
+import { eng2Week6 } from "./english/second-term/week-6";
+import { eng2Week7 } from "./english/second-term/week-7";
+import { eng2Week8 } from "./english/second-term/week-8";
+import { eng2Week9 } from "./english/second-term/week-9";
+import { eng2Week10 } from "./english/second-term/week-10";
+import { eng2Weeks1112 } from "./english/second-term/weeks-11-12";
 
 // To publish a lesson: create its data file, then register it here under
 // "<term>/<subject>/<week slug>" (the slugs used in src/data/curriculum.ts).
@@ -149,6 +160,17 @@ export const lessons: Record<string, Lesson> = {
   "second-term/further-mathematics/week-7": fm2Week7,
   "second-term/further-mathematics/week-8": fm2Week8,
   "second-term/further-mathematics/weeks-9-12": fm2Weeks912,
+  "second-term/english/week-1": eng2Week1,
+  "second-term/english/week-2": eng2Week2,
+  "second-term/english/week-3": eng2Week3,
+  "second-term/english/week-4": eng2Week4,
+  "second-term/english/week-5": eng2Week5,
+  "second-term/english/week-6": eng2Week6,
+  "second-term/english/week-7": eng2Week7,
+  "second-term/english/week-8": eng2Week8,
+  "second-term/english/week-9": eng2Week9,
+  "second-term/english/week-10": eng2Week10,
+  "second-term/english/weeks-11-12": eng2Weeks1112,
 };
 
 export const lessonIds: ReadonlySet<string> = new Set(Object.values(lessons).map((lesson) => lesson.id));
