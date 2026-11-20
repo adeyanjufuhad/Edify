@@ -1,7 +1,7 @@
 import { curriculum, lessonPath, subjectOpenTo, type Subject, type Term, type Week } from "./curriculum";
 import { getLesson, lessons } from "./lessons";
 import type { Lesson } from "./lessons/types";
-import { streamLabel, type StreamId } from "./streams";
+import { STREAMS, streamLabel, type StreamId } from "./streams";
 
 export type CatalogWeek = { week: Week; lesson: Lesson | undefined; href: string };
 export type CatalogSubject = { term: Term; subject: Subject; weeks: CatalogWeek[]; ready: number };
@@ -44,9 +44,23 @@ export function lessonOpenTo(lessonId: string, stream: StreamId | null | undefin
   return !!entry && subjectOpenTo(entry.subject, stream);
 }
 
-// "Not for Arts" on a subject card, or null when the subject is for every department.
-export const notForLabel = (subject: Subject) => subject.excludedStreams?.length ? `Not for ${listWords(subject.excludedStreams.map((id) => streamLabel(id) ?? id))}` : null;
+const departments = (ids: readonly StreamId[]) => listWords(ids.map((id) => streamLabel(id) ?? id));
+// The departments a subject is offered to, when that is fewer than the departments it leaves out ("Technology").
+const onlyFor = (subject: Subject) => {
+  const open = STREAMS.filter((stream) => !subject.excludedStreams?.includes(stream.id)).map((stream) => stream.id);
+  return open.length < (subject.excludedStreams?.length ?? 0) ? open : null;
+};
+
+// "Not for Arts" or "Technology only" on a subject card, or null when the subject is for every department.
+export const notForLabel = (subject: Subject) => {
+  if (!subject.excludedStreams?.length) return null;
+  const open = onlyFor(subject);
+  return open ? `${departments(open)} only` : `Not for ${departments(subject.excludedStreams)}`;
+};
 
 // "Mathematics is for every department except Arts." One sentence per subject that leaves a department out.
 export const departmentNotes: string[] = [...new Map(catalog.filter((entry) => entry.subject.excludedStreams?.length).map((entry) => [entry.subject.name, entry.subject] as const)).values()]
-  .map((subject) => `${subject.name} is for every department except ${listWords((subject.excludedStreams ?? []).map((id) => streamLabel(id) ?? id))}.`);
+  .map((subject) => {
+    const open = onlyFor(subject);
+    return open ? `${subject.name} is for the ${departments(open)} department only.` : `${subject.name} is for every department except ${departments(subject.excludedStreams ?? [])}.`;
+  });

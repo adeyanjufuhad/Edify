@@ -30,6 +30,7 @@ const SUBJECT_PITCH: Record<string, string> = {
   biology: "Living things, how life is organised, energy and nutrition, with the diagrams you’ll need to draw.",
   physics: "Quantities and units, measurement, motion and density, with every calculation worked step by step.",
   mathematics: "Number bases, indices, logarithms, sets and algebra, with every method shown line by line.",
+  "further-mathematics": "Sets, surds, binary operations, functions and progressions, taken to the depth Further Maths exams expect.",
 };
 
 const LESSON_PARTS = [
@@ -83,6 +84,7 @@ const CONFETTI: [number, number, number, number, string, number, number][] = [
 ];
 
 const vars = (values: Record<string, string | number>) => values as React.CSSProperties;
+const readySubjectCount = catalog.filter((entry) => entry.ready > 0).length;
 
 // Splits a heading into words that rise in one after another (the animation is in home-motion.css).
 function Words({ text, start = 0 }: { text: string; start?: number }) {
@@ -327,7 +329,8 @@ export default function Home() {
               </article>
             );
           })}
-          <article className="subject-card more">
+          {/* Spans the columns left empty after the last subject (4 across on laptops, 2 on tablets), or a whole row. */}
+          <article className="subject-card more" style={vars({ "--rest4": 4 - (readySubjectCount % 4 || 4) || 4, "--rest2": 2 - (readySubjectCount % 2 || 2) || 2 })}>
             <span className="more-mark" aria-hidden="true">+</span>
             <h3>More classes and subjects are on the way</h3>
             <p>For SS1 to SS3, starting with SS1 lessons. Each subject appears here as soon as its first lessons are written and checked. SS2 and SS3 content is coming later.</p>

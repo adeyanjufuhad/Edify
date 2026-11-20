@@ -30,3 +30,11 @@ test("only known departments are ever excluded", () => {
   const known = ["medical", "technology", "arts", "business"];
   for (const subject of subjects) for (const stream of subject.excludedStreams ?? []) assert.ok(known.includes(stream), `${subject.slug}: ${stream}`);
 });
+
+test("Further Mathematics is for the Technology department only", () => {
+  const further = bySlug("further-mathematics");
+  assert.ok(further, "the Further Mathematics subject exists");
+  assert.equal(subjectOpenTo(further, "technology"), true);
+  for (const stream of ["medical", "arts", "business"]) assert.equal(subjectOpenTo(further, stream), false, stream);
+  assert.equal(subjectOpenTo(further, null), true);
+});
