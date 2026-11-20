@@ -101,7 +101,21 @@ export const curriculum: Term[] = [
       ] },
     ],
   },
-  { slug: "second-term", name: "Second Term", subjects: [] },
+  {
+    slug: "second-term", name: "Second Term", subjects: [
+      // Lagos State unified scheme, SSS1 Second Term. Technology department only, as in First Term.
+      { slug: "further-mathematics", name: "Further Mathematics", excludedStreams: ["medical", "arts", "business"], weeks: [
+        { slug: "weeks-1-2", label: "Weeks 01–02", topic: "Trigonometric ratios of special angles; logical reasoning" },
+        { slug: "week-3", label: "Week 03", topic: "Calculating devices, binary numbers and flowcharts" },
+        { slug: "week-4", label: "Week 04", topic: "The straight line: distance, midpoint and gradient" },
+        { slug: "week-5", label: "Week 05", topic: "The straight line: equations, parallel and perpendicular lines" },
+        { slug: "week-6", label: "Week 06", topic: "Linear form and areas from coordinates" },
+        { slug: "week-7", label: "Week 07", topic: "Vectors in two dimensions" },
+        { slug: "week-8", label: "Week 08", topic: "Vectors: laws, resolution and the scalar product" },
+        { slug: "weeks-9-12", label: "Weeks 09–12", topic: "Revision & examination" },
+      ] },
+    ],
+  },
   { slug: "third-term", name: "Third Term", subjects: [] },
 ];
 
@@ -113,4 +127,21 @@ export function subjectOpenTo(subject: Subject, stream: StreamId | null | undefi
 
 export function lessonPath(term: Term, subject: Subject, week: Week) {
   return `/study/ss1/${term.slug}/${subject.slug}/${week.slug}`;
+}
+
+// The school term the calendar is in (Nigerian session): First Term September to December, Second Term January
+// to April, Third Term May to August. Lagos time, so the switch happens at local midnight.
+export function calendarTermSlug(now: Date = new Date()) {
+  const month = Number(new Intl.DateTimeFormat("en-GB", { month: "numeric", timeZone: "Africa/Lagos" }).format(now));
+  return month >= 9 ? "first-term" : month <= 4 ? "second-term" : "third-term";
+}
+
+// Which term to show, given the terms that have lessons for this learner (`open`, in curriculum order): the one asked
+// for if it has lessons; otherwise the calendar term, or the latest term before it that has lessons.
+export function pickTerm(open: readonly Term[], asked?: string, now: Date = new Date()) {
+  const chosen = open.find((term) => term.slug === asked);
+  if (chosen) return chosen;
+  const today = curriculum.findIndex((term) => term.slug === calendarTermSlug(now));
+  const earlier = open.filter((term) => curriculum.indexOf(term) <= today);
+  return earlier.at(-1) ?? open[0] ?? curriculum[0];
 }

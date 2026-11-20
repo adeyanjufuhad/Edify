@@ -10,9 +10,10 @@ export const metadata = { title: "Subjects & lessons — Edify" };
 // Each subject's scheme of work (its week-by-week plan) lives one level down.
 const schemePath = (term: Term, subject: Subject) => `/study/ss1/${term.slug}/${subject.slug}`;
 
-export default async function SubjectsPage() {
+export default async function SubjectsPage({ searchParams }: { searchParams: Promise<{ term?: string | string[] }> }) {
   const learner = await requireLearner();
-  const { loadFailed, term, subjects, ownClass, contentClass } = await loadStudy(learner.id, learner.classLevel, learner.stream);
+  const asked = (await searchParams).term;
+  const { loadFailed, term, terms, subjects, ownClass, contentClass } = await loadStudy(learner.id, learner.classLevel, learner.stream, typeof asked === "string" ? asked : undefined);
 
   return (
     <div className="page">
@@ -30,7 +31,11 @@ export default async function SubjectsPage() {
         {curriculum.map((t) => {
           const active = t.slug === term.slug;
           const count = t.subjects.filter((subject) => subjectOpenTo(subject, learner.stream)).length;
-          return <span key={t.slug} className={`term-tab ${active ? "active" : ""}`} aria-current={active ? "true" : undefined}>{t.name}<small>{count ? plural(count, "subject") : "Soon"}</small></span>;
+          const label = <>{t.name}<small>{count ? plural(count, "subject") : "Soon"}</small></>;
+          // Terms with lessons are links; the others are shown but cannot be opened yet.
+          return terms.includes(t)
+            ? <Link key={t.slug} href={`/study/subjects?term=${t.slug}`} className={`term-tab ${active ? "active" : ""}`} aria-current={active ? "page" : undefined}>{label}</Link>
+            : <span key={t.slug} className="term-tab">{label}</span>;
         })}
       </nav>
 

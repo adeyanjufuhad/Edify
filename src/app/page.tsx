@@ -5,6 +5,7 @@ import { ArrowRight, Bolt, Check, Clock, Flag, Layers, Message, Monitor, Note, P
 import { chatEnabled, challengesEnabled, presenceEnabled, voiceEnabled } from "@/lib/social/flags";
 import { catalog, departmentNotes, listWords, notForLabel, plural, readySubjects, totals } from "@/data/catalog";
 import { naira, plansForDisplay, type Plan } from "@/data/plans";
+import type { Subject } from "@/data/curriculum";
 import Mascot from "@/components/mascot";
 import HomeMenu from "@/components/home-menu";
 import ScrollMotion from "@/components/scroll-motion";
@@ -85,7 +86,18 @@ const CONFETTI: [number, number, number, number, string, number, number][] = [
 ];
 
 const vars = (values: Record<string, string | number>) => values as React.CSSProperties;
-const readySubjectCount = catalog.filter((entry) => entry.ready > 0).length;
+// One landing card per subject, adding up every term that has lessons (“First and Second Term”).
+type SubjectSummary = { subject: Subject; terms: string[]; ready: number; questions: number; likely: number };
+const subjectSummaries = Object.values(catalog.filter((entry) => entry.ready > 0).reduce<Record<string, SubjectSummary>>((all, { term, subject, weeks, ready }) => {
+  const lessons = weeks.flatMap(({ lesson }) => (lesson ? [lesson] : []));
+  const row = (all[subject.slug] ??= { subject, terms: [], ready: 0, questions: 0, likely: 0 });
+  row.terms.push(term.name.replace(" Term", ""));
+  row.ready += ready;
+  row.questions += lessons.reduce((sum, lesson) => sum + lesson.questions.length, 0);
+  row.likely += lessons.reduce((sum, lesson) => sum + (lesson.quick?.likely.length ?? 0), 0);
+  return all;
+}, {}));
+const readySubjectCount = subjectSummaries.length;
 
 // Splits a heading into words that rise in one after another (the animation is in home-motion.css).
 function Words({ text, start = 0 }: { text: string; start?: number }) {
@@ -312,14 +324,11 @@ export default function Home() {
       <section className="shell subjects" id="subjects" aria-labelledby="subjects-title">
         <div className="section-head" data-reveal><span className="kicker">Subjects</span><h2 id="subjects-title">Follow the term, <span className="hl">week by week.</span></h2><p>Arranged the way you learn it at school: class, term, subject, then week.</p></div>
         <div className="subject-cards" data-stagger>
-          {catalog.filter((entry) => entry.ready > 0).map(({ term, subject, weeks, ready }) => {
-            const lessons = weeks.flatMap(({ lesson }) => lesson ? [lesson] : []);
-            const questions = lessons.reduce((sum, lesson) => sum + lesson.questions.length, 0);
-            const likely = lessons.reduce((sum, lesson) => sum + (lesson.quick?.likely.length ?? 0), 0);
+          {subjectSummaries.map(({ subject, terms, ready, questions, likely }) => {
             const note = notForLabel(subject);
             return (
-              <article className="subject-card" key={`${term.slug}/${subject.slug}`}>
-                <header><span className="subject-symbol" aria-hidden="true">{subject.name[0]}</span><div><small>SS1 · {term.name}{note ? ` · ${note}` : ""}</small><h3>{subject.name}</h3></div></header>
+              <article className="subject-card" key={subject.slug}>
+                <header><span className="subject-symbol" aria-hidden="true">{subject.name[0]}</span><div><small>SS1 · {listWords(terms)} Term{note ? ` · ${note}` : ""}</small><h3>{subject.name}</h3></div></header>
                 <p className="subject-pitch">{SUBJECT_PITCH[subject.slug] ?? `${plural(ready, "weekly lesson")} with quick notes, full notes and practice that marks itself.`}</p>
                 <dl className="subject-stats">
                   <div><dt>weekly lessons</dt><dd>{ready}</dd></div>
