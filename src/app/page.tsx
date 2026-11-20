@@ -31,6 +31,7 @@ const SUBJECT_PITCH: Record<string, string> = {
   physics: "Quantities and units, measurement, motion and density, with every calculation worked step by step.",
   mathematics: "Number bases, indices, logarithms, sets and algebra, with every method shown line by line.",
   "further-mathematics": "Sets, surds, binary operations, functions and progressions, taken to the depth Further Maths exams expect.",
+  english: "Sounds, vocabulary, grammar, comprehension and essay writing, one clear lesson for each week of the scheme.",
 };
 
 const LESSON_PARTS = [

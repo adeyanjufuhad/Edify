@@ -72,6 +72,20 @@ export const curriculum: Term[] = [
         { slug: "week-11", label: "Week 11", topic: "Linear equations and change of subject of a formula" },
         { slug: "weeks-12-13", label: "Weeks 12–13", topic: "Revision & examination" },
       ] },
+      // Lagos State unified scheme, SSS1 First Term (English Studies). For every department.
+      { slug: "english", name: "English Language", weeks: [
+        { slug: "week-1", label: "Week 01", topic: "Nouns: number; vocabulary of the home" },
+        { slug: "week-2", label: "Week 02", topic: "Nouns and gender; family life; narrative writing" },
+        { slug: "week-3", label: "Week 03", topic: "Consonant sounds; countable and uncountable nouns" },
+        { slug: "week-4", label: "Week 04", topic: "Types of nouns; narrative essay" },
+        { slug: "week-5", label: "Week 05", topic: "Consonants with /w/; the definite article" },
+        { slug: "week-6", label: "Week 06", topic: "When not to use ‘the’; listening for main points" },
+        { slug: "week-7", label: "Week 07", topic: "Nominalisation of adjectives; descriptive writing" },
+        { slug: "week-8", label: "Week 08", topic: "Nominalisation of verbs; main ideas" },
+        { slug: "week-9", label: "Week 09", topic: "Consonants with /j/; irregular verbs" },
+        { slug: "week-10", label: "Week 10", topic: "Irregular verbs in use; listening to a debate" },
+        { slug: "weeks-11-12", label: "Weeks 11–12", topic: "Revision & examination" },
+      ] },
       // Lagos State unified scheme, SSS1 First Term. The owner offers Further Mathematics to the Technology department only.
       { slug: "further-mathematics", name: "Further Mathematics", excludedStreams: ["medical", "arts", "business"], weeks: [
         { slug: "weeks-1-2", label: "Weeks 01–02", topic: "Sets" },
