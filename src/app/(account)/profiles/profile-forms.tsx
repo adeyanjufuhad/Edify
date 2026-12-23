@@ -38,7 +38,7 @@ export function ProfilePicker({ profiles, manage, overviews, classmates }: { pro
             {manage && isSeniorClass(profile.classLevel) && !profile.stream && (
               <form action={setStreamFor} className="stream-fix">
                 <input type="hidden" name="profileId" value={profile.id} />
-                <label htmlFor={`stream-${profile.id}`}>Set {profile.name}’s stream</label>
+                <label htmlFor={`stream-${profile.id}`}>Set {profile.name}’s department</label>
                 <select id={`stream-${profile.id}`} name="stream" defaultValue="" required>
                   <option value="" disabled>Choose…</option>
                   {STREAMS.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
@@ -119,21 +119,22 @@ export function AddProfileForm() {
         <label htmlFor="learner-name">First name</label>
         <input id="learner-name" name="name" autoComplete="off" required maxLength={40} defaultValue={values?.name} placeholder="e.g. Taiwo…" />
       </div>
-      <ClassAndStream initialClass={values?.classLevel} initialStream={values?.stream} />
-      <SchoolField initial={values?.school} />
+      <ClassAndStream initialClass={values?.classLevel ?? "SS1"} initialStream={values?.stream} />
       <div className="field">
-        <label htmlFor="learner-pin">4-digit PIN</label>
-        <input id="learner-pin" name="pin" type="password" inputMode="numeric" autoComplete="off" pattern="\d{4}" title="4 digits" maxLength={4} required placeholder="••••" />
+        <label htmlFor="learner-pin">Choose a 4-digit PIN</label>
+        {/* Shown as typed, so it only has to be entered once. */}
+        <input id="learner-pin" name="pin" type="text" inputMode="numeric" autoComplete="off" pattern="\d{4}" title="4 digits" maxLength={4} required placeholder="e.g. 4 digits they’ll remember" aria-describedby="learner-pin-help" />
+        <span className="field-help" id="learner-pin-help">Your child types this to open their space.</span>
       </div>
-      <div className="field">
-        <label htmlFor="learner-pin-confirm">Type the PIN again</label>
-        <input id="learner-pin-confirm" name="confirmPin" type="password" inputMode="numeric" autoComplete="off" pattern="\d{4}" title="4 digits" maxLength={4} required placeholder="••••" />
-      </div>
-      <div className="field full">
-        <label htmlFor="learner-referral">Referral code <span className="optional">(optional)</span></label>
-        <input id="learner-referral" name="referralCode" autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={40} defaultValue={values?.referralCode} placeholder="Leave empty if you don’t have one" aria-describedby="learner-referral-help" />
-        <span className="field-help" id="learner-referral-help">Got a code from your child’s school? Enter it to unlock their sponsored plan.</span>
-      </div>
+      <details className="more-fields full" open={!!(values?.school || values?.referralCode)}>
+        <summary>Have a school code? <span className="optional">(optional)</span></summary>
+        <SchoolField initial={values?.school} />
+        <div className="field">
+          <label htmlFor="learner-referral">School code</label>
+          <input id="learner-referral" name="referralCode" autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={40} defaultValue={values?.referralCode} aria-describedby="learner-referral-help" />
+          <span className="field-help" id="learner-referral-help">A code from your child’s school unlocks their sponsored plan.</span>
+        </div>
+      </details>
       {state.error && <p role="alert" className="form-error full">{state.error}</p>}
       {state.addedAt && <p role="status" className="form-success full">Learner added. Pick their name above to start.</p>}
       <button className="pill-button full" type="submit" disabled={pending}>{pending ? "Adding…" : "Add learner"}</button>
@@ -152,20 +153,19 @@ function ClassAndStream({ initialClass, initialStream, currentClass, idPrefix = 
   return <>
     <div className="field">
       <label htmlFor={`${idPrefix}-class`}>Class</label>
-      <select id={`${idPrefix}-class`} name="classLevel" value={classes.includes(level) ? level : ""} onChange={(event) => setLevel(event.target.value)} required aria-describedby={`${idPrefix}-class-help`}>
+      <select id={`${idPrefix}-class`} name="classLevel" value={classes.includes(level) ? level : ""} onChange={(event) => setLevel(event.target.value)} required aria-describedby={level === "SS2" || level === "SS3" ? `${idPrefix}-class-help` : undefined}>
         <option value="" disabled>Choose a class…</option>
         {classes.map((item) => <option key={item} value={item}>{item}</option>)}
       </select>
-      <span className="field-help" id={`${idPrefix}-class-help`}>Edify currently focuses on SS1 to SS3. SS1 lessons are available now; SS2 and SS3 lessons are coming later.</span>
+      {(level === "SS2" || level === "SS3") && <span className="field-help" id={`${idPrefix}-class-help`}>Only SS1 lessons are ready now. {level} lessons are coming later.</span>}
     </div>
     {senior && (
       <div className="field">
-        <label htmlFor={`${idPrefix}-stream`}>Stream</label>
-        <select id={`${idPrefix}-stream`} name="stream" defaultValue={initialStream ?? ""} required aria-describedby={`${idPrefix}-stream-help`}>
-          <option value="" disabled>Choose a stream…</option>
+        <label htmlFor={`${idPrefix}-stream`}>Department</label>
+        <select id={`${idPrefix}-stream`} name="stream" defaultValue={initialStream ?? ""} required>
+          <option value="" disabled>Choose one…</option>
           {STREAMS.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
         </select>
-        <span className="field-help" id={`${idPrefix}-stream-help`}>SS1 to SS3 students choose one: Medical, Technology, Arts or Business.</span>
       </div>
     )}
   </>;
@@ -175,10 +175,10 @@ function ClassAndStream({ initialClass, initialStream, currentClass, idPrefix = 
 function SchoolField({ initial, idPrefix = "learner" }: { initial?: string; idPrefix?: string }) {
   return (
     <div className="field full">
-      <label htmlFor={`${idPrefix}-school`}>School</label>
-      <input id={`${idPrefix}-school`} name="school" list={`${idPrefix}-school-suggestions`} autoComplete="off" required minLength={2} maxLength={80} defaultValue={initial} placeholder="e.g. Queen’s College, Yaba…" aria-describedby={`${idPrefix}-school-help`} />
+      <label htmlFor={`${idPrefix}-school`}>School <span className="optional">(optional)</span></label>
+      <input id={`${idPrefix}-school`} name="school" list={`${idPrefix}-school-suggestions`} autoComplete="off" minLength={2} maxLength={80} defaultValue={initial} placeholder="e.g. Queen’s College, Yaba…" aria-describedby={`${idPrefix}-school-help`} />
       <datalist id={`${idPrefix}-school-suggestions`}>{SUGGESTED_SCHOOLS.map((name) => <option key={name} value={name} />)}</datalist>
-      <span className="field-help" id={`${idPrefix}-school-help`}>Type the full name of your child’s school.</span>
+      <span className="field-help" id={`${idPrefix}-school-help`}>The full name. Needed for a school code and to find classmates.</span>
     </div>
   );
 }

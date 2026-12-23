@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { authClient } from "@/lib/auth/client";
-import { VERIFY_EMAIL_KEY, authErrorMessage } from "@/lib/auth/errors";
+import { VERIFY_EMAIL_KEY, authErrorMessage, authResult, isEmailNotVerified } from "@/lib/auth/errors";
 import PasswordField from "@/components/password-field";
 
 export default function LoginPage() {
@@ -19,10 +19,10 @@ export default function LoginPage() {
     setBusy(true);
     setError("");
     try {
-      const { error: signInError } = await authClient.signIn.email({ email: email.trim(), password });
-      if (signInError?.code === "EMAIL_NOT_VERIFIED") {
+      const { error: signInError } = await authResult(authClient.signIn.email({ email: email.trim(), password }));
+      if (isEmailNotVerified(signInError)) {
         sessionStorage.setItem(VERIFY_EMAIL_KEY, email.trim());
-        await authClient.emailOtp.sendVerificationOtp({ email: email.trim(), type: "email-verification" });
+        await authClient.emailOtp.sendVerificationOtp({ email: email.trim(), type: "email-verification" }).catch(() => {});
         router.push("/verify");
         return;
       }

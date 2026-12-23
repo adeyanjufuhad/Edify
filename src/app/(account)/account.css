@@ -18,9 +18,6 @@
 .account-intro p { font-size: 17px; color: var(--ink-2); margin: 0; }
 .account-intro strong { color: var(--ink); }
 .account-intro .hl { color: var(--red); }
-.account-steps { list-style: none; padding: 0; margin: 18px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.account-steps li { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--ink-2); background: var(--white); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 6px 10px; }
-.account-steps b { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: var(--navy); color: var(--white); font-size: 12px; }
 
 .account-card { background: var(--white); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 28px; }
 .account-card h2 { font-size: 22px; font-weight: 700; margin: 0 0 16px; }
@@ -54,7 +51,6 @@
 .account-grid { gap: 18px; }
 .account-grid .account-intro h1 { font-size: clamp(28px, 3vw, 36px); margin: 2px 0 6px; }
 .account-grid .account-intro p { font-size: 16px; }
-.account-grid .account-steps { margin-top: 12px; }
 .account-grid .account-card { padding: 22px 24px; }
 .account-grid .account-card > h2 { font-size: 19px; margin-bottom: 4px; }
 .account-grid .account-form { gap: 4px; }
@@ -63,19 +59,14 @@
 .account-grid .account-form .pill-button { margin-top: 14px; }
 .account-grid .account-switch { margin-top: 12px; font-size: 14px; }
 .account-grid .consent-check { margin-top: 12px; padding: 10px 12px; font-size: 14px; line-height: 1.45; gap: 10px; }
-/* Name and email side by side when the card is wide enough. */
-.field-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
-.field-pair > div { display: grid; gap: 4px; align-content: start; min-width: 0; }
-@media (max-width: 520px) { .field-pair { grid-template-columns: 1fr; } }
 /* Links inside the agreement sentence stay inline. The global 44px touch height made each one a line of its own. */
 .consent-check .text-link { display: inline; min-height: 0; }
 .account-grid .account-intro .kicker { margin-bottom: 0; }
-/* Short laptop screens: the side panel drops the speech bubble and the steps strip goes, to keep the form in view. */
+/* Short laptop screens: the side panel drops the speech bubble, to keep the form in view. */
 @media (max-height: 780px) and (min-width: 901px) {
   .auth-side { padding-block: 28px; }
   .auth-speech { display: none; }
   .auth-mascot .mascot { width: 110px; height: 110px; }
-  .account-grid .account-steps { display: none; }
 }
 @media (max-width: 900px) {
   .auth:has(.account-grid) .auth-main { padding: 14px 16px 16px; grid-template-rows: auto 1fr; }
@@ -85,7 +76,6 @@
   .account-grid { gap: 14px; }
   .account-grid .account-intro h1 { font-size: 28px; }
   .account-grid .account-intro p { font-size: 15px; }
-  .account-grid .account-steps { display: none; }
   .account-grid .account-card { padding: 18px 16px; }
 }
 /* Short screens (small laptops, iPhone SE and smaller): the kicker and intro line go too; the heading still says where you are. */
@@ -149,6 +139,10 @@
 .add-form .field { display: grid; gap: 6px; align-content: start; }
 .add-form .full { grid-column: 1 / -1; }
 .field-help { font-size: 13px; color: var(--ink-3); }
+.more-fields { margin-top: 10px; }
+.more-fields summary { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 15px; font-weight: 600; color: var(--navy); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.more-fields summary:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+.more-fields .optional { font-weight: 500; color: var(--ink-3); }
 .profile-school { overflow-wrap: anywhere; }
 
 @media (max-width: 900px) {

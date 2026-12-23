@@ -10,7 +10,7 @@ const COLLECTED: { group: string; rows: { what: string; detail: React.ReactNode 
   {
     group: "About you, the parent or guardian",
     rows: [
-      { what: "Your name and email address", detail: "To create your account, sign you in and send account emails such as confirmation codes and password resets." },
+      { what: "Your email address", detail: "To create your account, sign you in and send account emails such as confirmation codes and password resets. We no longer ask for your name; if you gave it when you signed up earlier, we still hold it." },
       { what: "Your password", detail: "Stored scrambled (hashed) by our sign-in service. We never see it and can’t read it back." },
       { what: "Optional parent PIN", detail: "If you set a parent PIN, we store its hash and the records needed to lock and unlock parent controls." },
       { what: "Sign-in sessions", detail: "When you sign in, our sign-in service records the session, the IP address it came from and the type of browser or device, so it can keep you signed in and spot misuse." },
@@ -20,7 +20,7 @@ const COLLECTED: { group: string; rows: { what: string; detail: React.ReactNode 
   {
     group: "About each learner you add",
     rows: [
-      { what: "First name, class, school and study stream", detail: "To show the right lessons for their class (SS1 to SS3) and to tell brothers and sisters apart. We don’t ask for surnames or dates of birth." },
+      { what: "First name, class, department and, if you give it, school", detail: "To show the right lessons for their class (SS1 to SS3) and to tell brothers and sisters apart. We don’t ask for surnames or dates of birth." },
       { what: "4-digit PIN", detail: "Stored scrambled (hashed), never as the 4 digits themselves. It keeps each child’s progress and notes separate." },
       { what: "Plan and referral code", detail: "Which plan the learner is on and, if their school gave you a referral code, that code." },
       { what: "Lesson progress and notes", detail: "Which lessons they’ve ticked off, when, and anything they type in the “My notes” box at the end of a lesson." },
@@ -73,7 +73,7 @@ const SECTIONS: LegalSection[] = [
     title: "The short version",
     body: <ul className="legal-points">
       <li>Only a parent or guardian can create an account. Children never give us an email address.</li>
-      <li>We store the least we need: your name and email, and each child’s first name, class, school and study progress.</li>
+      <li>We store the least we need: your email, and each child’s first name, class, department, study progress and, if you give it, school.</li>
       <li>We don’t sell data, show adverts, or use tracking or analytics tools.</li>
       <li>Classmate challenges, online status, chat and voice notes are off for every child until a parent switches them on. Nobody can search for a child: children only see others in their own school and class, either through a code two parents exchange or, if both parents allow it, a class list. Other families only ever see a child’s first name and class. <a href="#classmates">Read the classmates section.</a></li>
       <li>Our website service providers include Neon (database and sign-in) and Vercel (website hosting), both in London, UK, and Paystack (card and bank payments).</li>
@@ -118,7 +118,7 @@ const SECTIONS: LegalSection[] = [
       <ul>
         <li>A parent or guardian creates every learner and confirms, by ticking the agreement box, that they are the parent or guardian.</li>
         <li>Learners don’t have their own sign-in. They open their space from the parent’s account with a PIN.</li>
-        <li>We only ask for a first name, class and school, never a surname, birthday or photo.</li>
+        <li>We only ask for a first name, class, department and (optionally) school, never a surname, birthday or photo.</li>
         <li>You can see every learner on the “Who’s studying?” page and remove any of them at any time. Use Edit on the learner’s card to correct their details. For help, email <ContactEmail />.</li>
         <li>We don’t share learners’ data with schools, including schools that gave you a referral code.</li>
         <li>Learners can only meet classmates through a link that both parents agreed to. <a href="#classmates">The classmates section</a> explains the extra protections.</li>

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { authClient } from "@/lib/auth/client";
-import { authErrorMessage } from "@/lib/auth/errors";
+import { authErrorMessage, authResult } from "@/lib/auth/errors";
 import PasswordField from "@/components/password-field";
 
 export default function ForgotPasswordPage() {
@@ -19,7 +19,7 @@ export default function ForgotPasswordPage() {
     setBusy(true);
     setError("");
     try {
-      const { error: sendError } = await authClient.forgetPassword.emailOtp({ email: email.trim() });
+      const { error: sendError } = await authResult(authClient.forgetPassword.emailOtp({ email: email.trim() }));
       if (sendError) { setError(authErrorMessage(sendError, "Could not send a code. Try again in a moment.")); return; }
       setStep("reset");
     } catch {
@@ -35,7 +35,7 @@ export default function ForgotPasswordPage() {
     setBusy(true);
     setError("");
     try {
-      const { error: resetError } = await authClient.emailOtp.resetPassword({ email: email.trim(), otp: code, password });
+      const { error: resetError } = await authResult(authClient.emailOtp.resetPassword({ email: email.trim(), otp: code, password }));
       if (resetError) { setError(authErrorMessage(resetError, "Could not reset your password. Try again.")); return; }
       setStep("done");
     } catch {

@@ -77,11 +77,11 @@ export default async function ProfilesPage() {
     <div className="profiles-page">
       <div className="profiles-head">
         <div>
-          <span className="kicker">{onboarding ? "STEP 3 OF 3" : `SIGNED IN AS ${parent.name.toUpperCase()}`}</span>
-          <h1>{onboarding ? <>Add your first <span className="hl">learner.</span></> : <>Who’s studying <span className="hl">today?</span></>}</h1>
-          <p>{onboarding ? "Tell us their class and school, then choose a 4-digit PIN they’ll use to open their own progress and notes. You can add brothers and sisters next." : "Pick your name and enter your 4-digit PIN to open your study space."}</p>
+          <span className="kicker">{onboarding ? "LAST STEP" : `SIGNED IN AS ${parent.name.toUpperCase()}`}</span>
+          <h1>{onboarding ? <>Add your <span className="hl">child.</span></> : <>Who’s studying <span className="hl">today?</span></>}</h1>
+          <p>{onboarding ? "You can add brothers and sisters later." : "Pick your name and enter your 4-digit PIN to open your study space."}</p>
         </div>
-        <div className="profiles-actions"><WelcomeGuide kind="parent" id={parent.id} autoOpen={onboarding} /><SignOutButton /></div>
+        <div className="profiles-actions"><WelcomeGuide /><SignOutButton /></div>
       </div>
       {loadFailed && <p role="alert" className="form-error">Your learners could not be loaded. Refresh the page to try again.</p>}
       {profiles.length > 0 && <><p className="profiles-links"><Link href="/billing" className="pill-outline small">Plans and payments</Link></p><ProfilePicker profiles={profiles} manage={manage} overviews={overviews} classmates={challengesEnabled()} /></>}
@@ -89,7 +89,7 @@ export default async function ProfilesPage() {
       {!loadFailed && (!onboarding || lock.hasPin) && <ParentControls lock={lock} />}
       {profiles.length < MAX_PROFILES && !loadFailed && manage && (
         <section className="account-card add-card" aria-labelledby="add-learner">
-          <h2 id="add-learner">{profiles.length ? "Add another learner" : "Learner details"}</h2>
+          <h2 id="add-learner">{profiles.length ? "Add another learner" : "Your child"}</h2>
           <AddProfileForm />
         </section>
       )}

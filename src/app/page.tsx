@@ -53,7 +53,7 @@ const PARENT_POINTS = [
   { title: "One account, every child", text: "Brothers and sisters each get their own profile, progress and notes on the same phone.", icon: Users },
   { title: "A PIN for each learner", text: "Each child opens their own space with a 4-digit PIN, so nobody ticks off someone else’s lessons.", icon: Shield },
   { title: "Progress you can see", text: "Every finished lesson is ticked off in each child’s own space, so you can see how far through the term they are.", icon: Check },
-  { title: "Only what’s needed", text: "We store your email and each child’s first name, class, school and study progress. PINs are stored scrambled.", icon: Note },
+  { title: "Only what’s needed", text: "We store your email and each child’s first name, class, study progress and, if you give it, school. PINs are stored scrambled.", icon: Note },
 ];
 
 const PLAYBOOK = [

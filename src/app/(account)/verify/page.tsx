@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
 import { authClient } from "@/lib/auth/client";
-import { LEGAL_CONSENT_KEY, VERIFY_EMAIL_KEY, authErrorMessage } from "@/lib/auth/errors";
+import { LEGAL_CONSENT_KEY, VERIFY_EMAIL_KEY, authErrorMessage, authResult } from "@/lib/auth/errors";
 import { acceptLegal } from "../consent-actions";
 
 const RESEND_WAIT_SECONDS = 30;
@@ -28,12 +28,18 @@ export default function VerifyPage() {
     return () => clearTimeout(timer);
   }, [wait]);
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    void confirm(code);
+  }
+
+  // Runs by itself as soon as the sixth digit is in, so there is no button to press.
+  async function confirm(otp: string) {
+    if (busy || otp.length !== 6 || !email.trim()) return;
     setBusy(true);
     setError("");
     try {
-      const { error: verifyError } = await authClient.emailOtp.verifyEmail({ email: email.trim(), otp: code });
+      const { error: verifyError } = await authResult(authClient.emailOtp.verifyEmail({ email: email.trim(), otp }));
       if (verifyError) { setError(authErrorMessage(verifyError, "Could not confirm your email. Try again.")); return; }
       sessionStorage.removeItem(VERIFY_EMAIL_KEY);
       await saveSignupConsent();
@@ -61,7 +67,7 @@ export default function VerifyPage() {
     setError("");
     setMessage("");
     try {
-      const { error: sendError } = await authClient.emailOtp.sendVerificationOtp({ email: email.trim(), type: "email-verification" });
+      const { error: sendError } = await authResult(authClient.emailOtp.sendVerificationOtp({ email: email.trim(), type: "email-verification" }));
       if (sendError) { setError(authErrorMessage(sendError, "Could not send a new code. Try again in a moment.")); return; }
       setMessage(`A new code is on its way to ${email.trim()}.`);
       setWait(RESEND_WAIT_SECONDS);
@@ -73,9 +79,9 @@ export default function VerifyPage() {
   return (
     <div className="account-grid">
       <div className="account-intro">
-        <span className="kicker">STEP 2 OF 3</span>
+        <span className="kicker">ALMOST THERE</span>
         <h1>Check your <span className="hl">email.</span></h1>
-        <p>{knownEmail ? <>We sent a 6-digit code to <strong>{email}</strong>.</> : "Enter your email address and the 6-digit code we sent you."} It can take a minute to arrive, so check your spam folder too.</p>
+        <p>{knownEmail ? <>We sent a 6-digit code to <strong>{email}</strong>.</> : "Enter your email address and the 6-digit code we sent you."} It comes from “Neon Auth”, our sign-in service. Check your spam folder if you can’t see it.</p>
       </div>
       <div className="account-card">
         <h2>Confirm your email</h2>
@@ -85,7 +91,7 @@ export default function VerifyPage() {
             <input id="email" name="email" type="email" autoComplete="email" spellCheck={false} required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com…" />
           </>}
           <label htmlFor="code">6-digit code</label>
-          <input id="code" name="code" className="code-input" inputMode="numeric" autoComplete="one-time-code" pattern="\d{6}" maxLength={6} required value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, ""))} placeholder="123456" />
+          <input id="code" name="code" className="code-input" inputMode="numeric" autoComplete="one-time-code" pattern="\d{6}" maxLength={6} required value={code} onChange={(event) => { const digits = event.target.value.replace(/\D/g, ""); setCode(digits); if (digits.length === 6) void confirm(digits); }} placeholder="123456" />
           {error && <p role="alert" className="form-error">{error}</p>}
           {message && <p role="status" className="form-success">{message}</p>}
           <button className="pill-button" type="submit" disabled={busy || code.length !== 6}>{busy ? "Checking…" : "Confirm email"}</button>

@@ -6,7 +6,7 @@ import { refresh } from "next/cache";
 import { PROFILE_COOKIE, PROFILE_COOKIE_MAX_AGE, requireConsentedParent, requireParent } from "@/lib/account";
 import { deleteParentAccount } from "@/lib/account-deletion";
 import { getAuth } from "@/lib/auth/server";
-import { MAX_PROFILES, PIN_PATTERN, checkPin, createProfile, deleteProfile, getProfile, setPin, setStream, updateProfile, type LearnerDetails } from "@/lib/profiles";
+import { MAX_PROFILES, PIN_PATTERN, checkPin, createProfile, deleteProfile, getProfile, listProfiles, setPin, setStream, updateProfile, type LearnerDetails } from "@/lib/profiles";
 import { LOCKED_MESSAGE, forgetUnlock, parentCanManage } from "@/lib/parent-lock";
 import { pinAllowance, recordWrongPin, waitMessage, wrongPinMessage, type TryAllowance } from "@/lib/pin-tries";
 import { OFFERED_CLASS_LEVELS, isClassLevel } from "@/data/curriculum";
@@ -28,6 +28,7 @@ function readDetails(formData: FormData, currentClass: string | null = null): { 
   const name = String(formData.get("name") ?? "").trim().replace(/\s+/g, " ");
   const classLevel = String(formData.get("classLevel") ?? "");
   const stream = String(formData.get("stream") ?? "");
+  // The school is optional. It is needed only for a school's referral code and to find classmates.
   const school = normalizeSchool(String(formData.get("school") ?? ""));
   const values = { name, classLevel, stream, school };
   if (!name || name.length > 40) return { error: "Enter the learner’s first name (up to 40 letters).", values };
@@ -35,15 +36,14 @@ function readDetails(formData: FormData, currentClass: string | null = null): { 
   if (!offered) return { error: "Choose the learner’s class: SS1, SS2 or SS3.", values };
   // Only SS1 to SS3 learners have a stream; for JSS learners any value sent is ignored.
   const streamId = isSeniorClass(classLevel) && isStreamId(stream) ? stream : null;
-  if (isSeniorClass(classLevel) && !streamId) return { error: "Choose the learner’s stream: Medical, Technology, Arts or Business.", values };
-  if (school.length < 2 || school.length > 80) return { error: "Enter the learner’s school (pick one from the list or type its name).", values };
-  return { details: { name, classLevel, school, stream: streamId }, values };
+  if (isSeniorClass(classLevel) && !streamId) return { error: "Choose the learner’s department: Medical, Technology, Arts or Business.", values };
+  if (school && (school.length < 2 || school.length > 80)) return { error: "Type the full name of the school, or leave it empty.", values };
+  return { details: { name, classLevel, school: school || null, stream: streamId }, values };
 }
 
 export async function addProfile(_state: FormState, formData: FormData): Promise<FormState> {
   const parent = await requireConsentedParent();
   const pin = String(formData.get("pin") ?? "");
-  const confirm = String(formData.get("confirmPin") ?? "");
   const referralCode = String(formData.get("referralCode") ?? "").trim().slice(0, 40);
   const read = readDetails(formData);
   const values = { ...read.values, referralCode };
@@ -51,17 +51,38 @@ export async function addProfile(_state: FormState, formData: FormData): Promise
   if (!(await parentCanManage(parent))) return fail(LOCKED_MESSAGE);
   if ("error" in read) return fail(read.error);
   if (!PIN_PATTERN.test(pin)) return fail("Choose a PIN of exactly 4 digits.");
-  if (pin !== confirm) return fail("The two PINs don’t match. Type the same 4 digits twice.");
-  const referral = applyReferral(referralCode, read.details.school);
+  const referral = applyReferral(referralCode, read.details.school ?? "");
   if (!referral.ok) return fail(referral.error);
+  let first: string | null = null;
   try {
-    await createProfile(parent.id, { ...read.details, pin, plan: referral.plan, referralCode: referral.code });
+    const profile = await createProfile(parent.id, { ...read.details, pin, plan: referral.plan, referralCode: referral.code });
+    // If this count fails the learner is still added; the parent just picks them on /profiles.
+    if ((await listProfiles(parent.id).catch(() => [])).length === 1) first = profile.id;
   } catch (error) {
     const limit = error instanceof Error && error.message.includes(String(MAX_PROFILES));
     return fail(limit ? `You can add up to ${MAX_PROFILES} learners.` : "Could not add the learner. Check your connection and try again.");
   }
+  // The first child goes straight in, without typing the PIN that was chosen a second ago. /study sends a learner
+  // without a plan on to the plans page.
+  if (first) {
+    await openLearnerSpace(first);
+    redirect("/study");
+  }
   refresh();
   return { addedAt: Date.now() };
+}
+
+async function openLearnerSpace(profileId: string) {
+  const store = await cookies();
+  store.set(PROFILE_COOKIE, profileId, {
+    path: "/",
+    maxAge: PROFILE_COOKIE_MAX_AGE,
+    sameSite: "lax",
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+  });
+  // Handing the device to a child: the parent area locks again (it only matters when a parent PIN is set).
+  await forgetUnlock();
 }
 
 export type EditState = { error?: string; savedAt?: number; values?: Omit<FormValues, "referralCode"> };
@@ -83,7 +104,7 @@ export async function editProfile(_state: EditState, formData: FormData): Promis
   try {
     // A sponsored Gold plan comes from a referral code that only partner schools can use, so it can't follow a learner
     // to another school. Say so rather than quietly dropping the plan.
-    if (profile.sponsored && !SPONSORED_SCHOOLS.includes(read.details.school)) {
+    if (profile.sponsored && !SPONSORED_SCHOOLS.includes(read.details.school ?? "")) {
       return fail(`${profile.name}’s sponsored Gold plan is only for learners at ${SPONSORED_SCHOOLS.join(" or ")}, so the school can’t be changed here. Contact Edify if ${profile.name} has moved school.`);
     }
     if (!(await updateProfile(parent.id, profileId, read.details))) return fail("That learner isn’t on your account.");
@@ -114,16 +135,7 @@ export async function openProfile(_state: FormState, formData: FormData): Promis
     const left = await recordWrongPin(parent.id, "pin-fail", before).catch(() => before);
     return { error: wrongPinMessage(left) };
   }
-  const store = await cookies();
-  store.set(PROFILE_COOKIE, profile.id, {
-    path: "/",
-    maxAge: PROFILE_COOKIE_MAX_AGE,
-    sameSite: "lax",
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-  });
-  // Handing the device to a child: the parent area locks again (it only matters when a parent PIN is set).
-  await forgetUnlock();
+  await openLearnerSpace(profile.id);
   redirect("/study");
 }
 

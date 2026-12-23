@@ -8,7 +8,7 @@ export default function ConsentField({ id = "agree", checked, onChange }: { id?:
     <label className="consent-check" htmlFor={id}>
       <input id={id} name="agree" type="checkbox" required checked={checked} onChange={onChange} />
       <span>
-        I am the parent or guardian of the learners I add, and I have read and agree to the{" "}
+        I’m the parent or guardian of the children I add, and I agree to the{" "}
         <Link className="text-link" href="/privacy" target="_blank" rel="noopener">Privacy policy</Link> and{" "}
         <Link className="text-link" href="/terms" target="_blank" rel="noopener">Terms of use</Link>.
         <span className="sr-only"> Both open in a new tab.</span>

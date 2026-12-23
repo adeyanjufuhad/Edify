@@ -7,7 +7,7 @@ import { hashPin, pinMatches } from "@/lib/pin-hash";
 
 // `sponsored` is true when a referral code set the learner's plan. `stream` is null for JSS learners.
 export type LearnerProfile = { id: string; name: string; classLevel: string; school: string | null; stream: StreamId | null; plan: PlanId; sponsored: boolean; expiresAt?: string | null };
-type NewProfile = { name: string; pin: string; classLevel: string; school: string; stream: StreamId | null; plan: PlanId; referralCode: string | null };
+type NewProfile = { name: string; pin: string; classLevel: string; school: string | null; stream: StreamId | null; plan: PlanId; referralCode: string | null };
 
 export const MAX_PROFILES = 6;
 export const PIN_PATTERN = /^\d{4}$/;
@@ -68,7 +68,7 @@ export async function setStream(parentId: string, profileId: string, stream: Str
 // A parent corrects a learner's first name, class, stream or school. The plan, referral code and PIN are not touched.
 // Classmate links are kept on purpose: both parents agreed to each one, and either can still remove it. Only who
 // shows up under "In your class" follows the new class and school.
-export type LearnerDetails = { name: string; classLevel: string; school: string; stream: StreamId | null };
+export type LearnerDetails = { name: string; classLevel: string; school: string | null; stream: StreamId | null };
 export async function updateProfile(parentId: string, profileId: string, { name, classLevel, school, stream }: LearnerDetails): Promise<boolean> {
   if (!UUID_PATTERN.test(profileId)) return false;
   const rows = await database()`update public.learner_profiles set name = ${name}, class_level = ${classLevel}, school = ${school}, stream = ${stream}

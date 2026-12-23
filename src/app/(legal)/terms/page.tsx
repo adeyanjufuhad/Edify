@@ -32,7 +32,7 @@ const SECTIONS: LegalSection[] = [
         <li><b>Only a parent or guardian can create an account.</b> You must be at least 18 and the parent or legal guardian of every learner you add. A teacher or school must not create an account on a family’s behalf without the parent’s or legal guardian’s authorisation. Contact us before arranging school-managed access.</li>
         <li>You add each child as a learner. An account can hold up to {MAX_PROFILES} learners. Learners open their own space with a 4-digit PIN that you help them choose.</li>
         <li>You are responsible for everything that happens under your account, for keeping your password and your children’s PINs private, and for supervising how your children use Edify.</li>
-        <li>Give us correct details (your name and email address, and each learner’s class and school) and tell us if they change.</li>
+        <li>Give us correct details (your email address, and each learner’s class, department and any school you enter) and tell us if they change.</li>
       </ul>
     </>,
   },
