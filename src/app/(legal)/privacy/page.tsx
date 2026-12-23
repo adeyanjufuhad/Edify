@@ -10,7 +10,7 @@ const COLLECTED: { group: string; rows: { what: string; detail: React.ReactNode 
   {
     group: "About you, the parent or guardian",
     rows: [
-      { what: "Your email address", detail: "To create your account, sign you in and send account emails such as confirmation codes and password resets. We no longer ask for your name; if you gave it when you signed up earlier, we still hold it." },
+      { what: "Your email address", detail: "To create your account, sign you in and send account emails such as password reset codes. We no longer ask for your name; if you gave it when you signed up earlier, we still hold it." },
       { what: "Your password", detail: "Stored scrambled (hashed) by our sign-in service. We never see it and can’t read it back." },
       { what: "Optional parent PIN", detail: "If you set a parent PIN, we store its hash and the records needed to lock and unlock parent controls." },
       { what: "Sign-in sessions", detail: "When you sign in, our sign-in service records the session, the IP address it came from and the type of browser or device, so it can keep you signed in and spot misuse." },
@@ -54,7 +54,6 @@ const COLLECTED: { group: string; rows: { what: string; detail: React.ReactNode 
     rows: [
       { what: "Cookies", detail: "Sign-in cookies from our sign-in service, and Edify cookies that remember which learner is studying for up to 30 days and whether parent controls are unlocked. They are needed for the site to work; we don’t use advertising or tracking cookies. When you go to Paystack to pay, Paystack’s page sets its own cookies under its own policy." },
       { what: "An unfinished CBT test or challenge", detail: "Saved in the browser while a test or challenge is running, so a dropped connection doesn’t lose answers. It is removed when the test is submitted or quit. If a learner walks away from a test, it stays on that device until they finish or quit it." },
-      { what: "While you sign up", detail: "The email address you are confirming, and a note that you ticked the agreement box, are held in the browser tab until you enter the 6-digit code." },
     ],
   },
 ];
@@ -102,7 +101,7 @@ const SECTIONS: LegalSection[] = [
       <ul>
         <li>to create and secure your account and sign you in;</li>
         <li>to show each learner the lessons and tests for their class, and keep their progress, notes and test results separate from their brothers’ and sisters’;</li>
-        <li>to send emails about your account (confirmation codes and password resets). We won’t send marketing emails unless you ask for them;</li>
+        <li>to send emails about your account (such as password reset codes). We won’t send marketing emails unless you ask for them;</li>
         <li>to keep the service safe, for example by spotting repeated failed sign-ins;</li>
         <li>to apply a school’s referral code;</li>
         <li>to take payment for a learner’s plan through Paystack, give the learner the access that was paid for, and keep the financial records we need for accounting, refunds and disputes.</li>
@@ -174,7 +173,7 @@ const SECTIONS: LegalSection[] = [
       <p>We don’t run our own servers. The following companies help run the website. Support emails and attachments are also handled by Google through our Gmail contact address; see <a href="https://policies.google.com/privacy" className="text-link">Google’s privacy policy</a>. Providers may also process information for their own legal and security obligations under their policies:</p>
       <div className="legal-data">
         <dl>
-          <div><dt>Neon (Neon, Inc.)</dt><dd>Our database and sign-in service. All the account, learner and payment-record data above is stored in Neon’s database on Amazon Web Services in London, UK (region eu-west-2). Neon also sends our account emails, such as confirmation codes.</dd></div>
+          <div><dt>Neon (Neon, Inc.)</dt><dd>Our database and sign-in service. All the account, learner and payment-record data above is stored in Neon’s database on Amazon Web Services in London, UK (region eu-west-2). Neon also sends our account emails, such as password reset codes.</dd></div>
           <div><dt>Vercel (Vercel Inc.)</dt><dd>Hosts the website. Our pages run on Vercel’s servers in London, UK (region lhr1). Like any web host, Vercel’s network handles each request on its way to us and keeps short-lived technical logs, such as IP addresses.</dd></div>
           <div><dt>Paystack (Paystack Payments Limited)</dt><dd>Takes payments. When you pay, we send Paystack your parent email address, the amount and our order reference, and you enter your card or bank details on Paystack’s page, where Paystack is responsible for them under its own privacy notice. Paystack tells us back whether the payment succeeded. We never send Paystack a learner’s name, school or PIN. Paystack may process data outside Nigeria, including through service providers abroad. Read <a href="https://website-v4.paystack.co/privacy-policy" className="text-link">Paystack’s privacy policy</a> for its processing, sharing and retention practices.</dd></div>
         </dl>

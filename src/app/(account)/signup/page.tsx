@@ -39,7 +39,7 @@ export default function SignupPage() {
         router.refresh();
         return;
       }
-      // Neon Auth requires a verified email but doesn't email a code on sign-up by itself, so ask for one.
+      // Only if email codes are switched back on in Neon Auth: it doesn't email one on sign-up by itself, so ask for one.
       await authClient.emailOtp.sendVerificationOtp({ email: address, type: "email-verification" }).catch(() => {});
       sessionStorage.setItem(VERIFY_EMAIL_KEY, address);
       // Saved to the database on /verify, once the email is confirmed and we know whose account it is.

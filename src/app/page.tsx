@@ -44,7 +44,7 @@ const LESSON_PARTS = [
 ];
 
 const STEPS = [
-  { title: "A parent signs up", text: "Create a free family account with an email address and confirm it with a 6-digit code." },
+  { title: "A parent signs up", text: "Create a free family account with just an email address and a password." },
   { title: "Add each child", text: "Give every learner a first name, their class (SS1 to SS3) and their own 4-digit PIN. Up to six per family." },
   { title: "Study one week at a time", text: "Read the quick notes, practise the questions and tick the lesson off. Progress saves automatically." },
 ];
