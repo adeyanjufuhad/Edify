@@ -57,6 +57,7 @@ const SECTIONS: LegalSection[] = [
         <dl>{plansForDisplay(challengesEnabled()).map((plan) => <div key={plan.id}><dt>{plan.name}: {naira(plan.price)}</dt><dd>{plan.features.join(", ")}.</dd></div>)}</dl>
       </div>
       <ul>
+        <li><b>Free lessons.</b> The first week of each subject can be opened without a plan, including its practice questions. CBT tests need a plan. We may change which lessons are free.</li>
         <li><b>105 days.</b> One payment gives the learner access to that plan for 105 days (3½ months), counted from the time Paystack confirms the payment.</li>
         <li><b>No automatic renewal.</b> We never charge you again by ourselves. When the 105 days end, the learner’s access ends, and you can pay again from the billing page if you want to continue. Nothing needs to be cancelled.</li>
         <li><b>Upgrading.</b> You can move a learner to a higher plan. This starts a new 105-day period at the full price of the new plan, and unused days on the old plan are not credited. You can’t buy a plan the learner already has, or a lower one, while their current plan is active.</li>

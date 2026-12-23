@@ -1,10 +1,10 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import LessonView from "@/components/lesson-view";
 import { curriculum, lessonPath, subjectOpenTo } from "@/data/curriculum";
 import { getLesson } from "@/data/lessons";
-import { requireLearner } from "@/lib/session";
+import { requireAnyLearner } from "@/lib/session";
 import { getProgress } from "@/lib/progress";
-import { hasPlan } from "@/lib/access";
+import { canOpenLesson, canPractise } from "@/lib/lesson-access";
 
 type Params = { term: string; subject: string; week: string };
 
@@ -19,11 +19,14 @@ export default async function LessonPage({ params, searchParams }: { params: Pro
   const { view } = await searchParams;
   const lesson = getLesson(term, subject, week);
   if (!lesson) notFound();
-  const learner = await requireLearner();
+  const learner = await requireAnyLearner();
   // A subject that is not offered to this learner's department is treated as if it does not exist.
   const offered = curriculum.find((t) => t.slug === term)?.subjects.find((s) => s.slug === subject);
   if (!offered || !subjectOpenTo(offered, learner.stream)) notFound();
-  const practiceAvailable = hasPlan(learner, "silver");
+  // Without a plan only the free week of each subject opens.
+  const plansPage = `/billing?learner=${learner.id}`;
+  if (!canOpenLesson(learner, lesson.id)) redirect(plansPage);
+  const practiceAvailable = canPractise(learner, lesson.id);
   // Remove paid practice data on the server, before serializing client props.
   const visibleLesson = practiceAvailable ? lesson : { ...lesson, questions: [], quick: lesson.quick ? { ...lesson.quick, likely: [] } : undefined };
 
@@ -35,6 +38,7 @@ export default async function LessonPage({ params, searchParams }: { params: Pro
   const subjectData = termData.subjects.find((s) => s.slug === subject)!;
   const weekIndex = subjectData.weeks.findIndex((w) => w.slug === week);
   const nextWeek = subjectData.weeks.slice(weekIndex + 1).find((w) => getLesson(term, subject, w.slug));
+  const nextLocked = !!nextWeek && !canOpenLesson(learner, getLesson(term, subject, nextWeek.slug)!.id);
   const crumbs = `SS1 / ${termData.name} / ${subjectData.name} / ${lesson.week}`.toUpperCase();
 
   return (
@@ -46,7 +50,7 @@ export default async function LessonPage({ params, searchParams }: { params: Pro
       initialNote={record?.notes ?? ""}
       loadFailed={loadFailed}
       initialView={view === "full" ? "full" : "quick"}
-      next={nextWeek ? { href: lessonPath(termData, subjectData, nextWeek), label: nextWeek.topic } : null}
+      next={nextWeek ? { href: nextLocked ? plansPage : lessonPath(termData, subjectData, nextWeek), label: nextLocked ? `${nextWeek.topic} (needs a plan)` : nextWeek.topic } : null}
       back={{ href: `/study/ss1/${termData.slug}/${subjectData.slug}`, label: `${subjectData.name} scheme of work` }}
     />
   );

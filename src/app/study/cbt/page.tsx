@@ -2,7 +2,7 @@ import { Monitor } from "@/components/icons";
 import Mascot from "@/components/mascot";
 import { CURRICULUM_CLASS } from "@/data/curriculum";
 import { bankSummaries, listAttempts, type AttemptSummary } from "@/lib/cbt";
-import { requireLearner } from "@/lib/session";
+import { requireAnyLearner } from "@/lib/session";
 import { hasPlan } from "@/lib/access";
 import Link from "next/link";
 import AttemptList from "./attempt-list";
@@ -12,7 +12,7 @@ import "./cbt.css";
 export const metadata = { title: "CBT tests — Edify" };
 
 export default async function CbtPage() {
-  const learner = await requireLearner();
+  const learner = await requireAnyLearner();
   if (!hasPlan(learner, "gold")) return <div className="page"><section className="panel"><h1>CBT tests are included in Gold.</h1><p>Ask your parent to choose Gold for timed exam-style tests and a full review of your answers.</p><Link href={`/billing?learner=${learner.id}`} className="pill-button">View plans</Link></section></div>;
   const banks = bankSummaries(learner.stream);
   let attempts: AttemptSummary[] = [];

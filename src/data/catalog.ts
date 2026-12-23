@@ -1,4 +1,4 @@
-import { curriculum, lessonPath, subjectOpenTo, type Subject, type Term, type Week } from "./curriculum";
+import { curriculum, isFreeWeek, lessonPath, subjectOpenTo, type Subject, type Term, type Week } from "./curriculum";
 import { getLesson, lessons } from "./lessons";
 import type { Lesson } from "./lessons/types";
 import { STREAMS, streamLabel, type StreamId } from "./streams";
@@ -42,6 +42,12 @@ export const readyLessonsFor = (stream: StreamId | null | undefined) => catalogF
 export function lessonOpenTo(lessonId: string, stream: StreamId | null | undefined) {
   const entry = lessonIndex.get(lessonId);
   return !!entry && subjectOpenTo(entry.subject, stream);
+}
+
+// Lessons that open without a plan (see isFreeWeek).
+export function isFreeLesson(lessonId: string) {
+  const entry = lessonIndex.get(lessonId);
+  return !!entry && isFreeWeek(entry.term.slug, entry.subject.slug, entry.week.slug);
 }
 
 const departments = (ids: readonly StreamId[]) => listWords(ids.map((id) => streamLabel(id) ?? id));

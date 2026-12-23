@@ -1,5 +1,5 @@
 import { getLearner } from "@/lib/session";
-import { hasPlan } from "@/lib/access";
+import { canOpenLesson } from "@/lib/lesson-access";
 import { lessonIds } from "@/data/lessons";
 import { lessonOpenTo } from "@/data/catalog";
 import { getCompletedLessons, getProgress, saveProgress } from "@/lib/progress";
@@ -26,7 +26,6 @@ export async function GET(request: Request) {
 export async function PUT(request: Request) {
   const learner = await getLearner();
   if (!learner) return Response.json({ error: "Unauthorized" }, { status: 401 });
-  if (!hasPlan(learner, "bronze")) return Response.json({ error: "An active plan is required to save study progress." }, { status: 403 });
   let input: { lessonId?: unknown; completed?: unknown; notes?: unknown };
   try {
     input = await request.json();
@@ -36,6 +35,7 @@ export async function PUT(request: Request) {
   if (typeof input.lessonId !== "string" || !lessonIds.has(input.lessonId) || !lessonOpenTo(input.lessonId, learner.stream) || typeof input.completed !== "boolean" || typeof input.notes !== "string" || input.notes.length > MAX_NOTES_LENGTH) {
     return Response.json({ error: "Invalid lesson progress" }, { status: 400 });
   }
+  if (!canOpenLesson(learner, input.lessonId)) return Response.json({ error: "An active plan is required to save study progress." }, { status: 403 });
   try {
     await saveProgress(learner.id, input.lessonId, input.completed, input.notes);
     return Response.json({ ok: true });

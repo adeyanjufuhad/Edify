@@ -137,6 +137,12 @@
 .is-ready .path-node { border-color: var(--red); }
 .is-soon .path-week, .is-soon .path-topic, .is-soon .path-action { color: var(--ink-3); font-weight: 500; }
 .is-soon .path-node { border-style: dashed; }
+.is-locked .path-topic, .is-locked .path-action { color: var(--ink-2); }
+/* Learners without a plan: the free week of each subject is open, the rest needs a plan. */
+.unlock-panel { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 20px; }
+.unlock-panel > div { flex: 1 1 280px; min-width: 0; }
+.unlock-panel h2 { font-size: 20px; font-weight: 700; margin: 0 0 4px; }
+.unlock-panel p { font-size: 15px; color: var(--ink-2); margin: 0; }
 .subject-more { background: var(--navy); border-color: var(--navy); color: var(--mist); display: grid; align-content: center; }
 .subject-cards > li:last-child { grid-column: 1 / -1; }
 .subject-more p { max-width: 60ch; }

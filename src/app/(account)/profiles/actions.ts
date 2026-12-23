@@ -62,8 +62,8 @@ export async function addProfile(_state: FormState, formData: FormData): Promise
     const limit = error instanceof Error && error.message.includes(String(MAX_PROFILES));
     return fail(limit ? `You can add up to ${MAX_PROFILES} learners.` : "Could not add the learner. Check your connection and try again.");
   }
-  // The first child goes straight in, without typing the PIN that was chosen a second ago. /study sends a learner
-  // without a plan on to the plans page.
+  // The first child goes straight in, without typing the PIN that was chosen a second ago. Without a
+  // plan they can open the free week of each subject.
   if (first) {
     await openLearnerSpace(first);
     redirect("/study");

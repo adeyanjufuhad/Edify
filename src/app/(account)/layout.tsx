@@ -4,20 +4,19 @@ import { ArrowLeft, Check } from "@/components/icons";
 import Mascot from "@/components/mascot";
 import { SpeechBubble } from "@/components/doodles";
 import { getLearner, getParent } from "@/lib/account";
-import { hasPlan } from "@/lib/access";
 import "./account.css";
 
 export const metadata = { title: "Your family account — Edify" };
 
 const POINTS = ["Quick exam notes for every week", "Practice questions that mark themselves", "SS1 to SS3, one account per family"];
 
-// Where "home" leads from these pages. Signed out: the public landing page. Signed in with a learner open who has a
-// plan: that learner's dashboard. Otherwise: the learner picker, which is the signed-in parent's home.
+// Where "home" leads from these pages. Signed out: the public landing page. Signed in with a learner open:
+// that learner's dashboard. Otherwise: the learner picker, which is the signed-in parent's home.
 async function homeLink() {
   const parent = await getParent();
   if (!parent) return { href: "/", label: "Back to home" };
   const learner = await getLearner();
-  if (learner && hasPlan(learner, "bronze")) return { href: "/study", label: `Back to ${learner.name.split(" ")[0]}’s dashboard` };
+  if (learner) return { href: "/study", label: `Back to ${learner.name.split(" ")[0]}’s dashboard` };
   return { href: "/profiles", label: "Your learners" };
 }
 

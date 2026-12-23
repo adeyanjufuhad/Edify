@@ -23,6 +23,7 @@ export const Users = (props: IconProps) => <Svg {...props}><circle cx="9" cy="8"
 export const Swap = (props: IconProps) => <Svg {...props}><path d="M7 4 3 8l4 4" /><path d="M3 8h14" /><path d="m17 20 4-4-4-4" /><path d="M21 16H7" /></Svg>;
 export const Target = (props: IconProps) => <Svg {...props}><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1" /></Svg>;
 export const Shield = (props: IconProps) => <Svg {...props}><path d="M12 3 4.5 6v6c0 4.5 3.2 7.6 7.5 9 4.3-1.4 7.5-4.5 7.5-9V6L12 3Z" /><path d="m9 12 2 2 4-4" /></Svg>;
+export const Lock = (props: IconProps) => <Svg {...props}><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></Svg>;
 export const Clock = (props: IconProps) => <Svg {...props}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></Svg>;
 export const Flag = (props: IconProps) => <Svg {...props}><path d="M5 21V4" /><path d="M5 4h11l-2 4 2 4H5" /></Svg>;
 export const Plus = (props: IconProps) => <Svg {...props}><path d="M12 5v14M5 12h14" /></Svg>;

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "@/components/icons";
 import { lessonIndex, lessonOpenTo, plural } from "@/data/catalog";
-import { requireLearner } from "@/lib/session";
+import { requireAnyLearner } from "@/lib/session";
 import Mascot from "@/components/mascot";
 import { loadStudy } from "@/lib/study";
 
@@ -10,8 +10,8 @@ export const metadata = { title: "My notes — Edify" };
 const dateFormat = new Intl.DateTimeFormat("en-NG", { day: "numeric", month: "short", year: "numeric", timeZone: "Africa/Lagos" });
 
 export default async function NotesPage() {
-  const learner = await requireLearner();
-  const { records, loadFailed } = await loadStudy(learner.id, learner.classLevel, learner.stream);
+  const learner = await requireAnyLearner();
+  const { records, loadFailed } = await loadStudy(learner);
   const notes = records.filter((record) => record.notes.trim() && lessonOpenTo(record.lessonId, learner.stream));
 
   return (

@@ -35,9 +35,9 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
     {params.cancelled && <p className="form-error" role="status">Checkout was closed. If you made a payment, check its status below before trying again.</p>}
     {!selected ? <p><Link href="/profiles">Add a learner</Link> before choosing a plan.</p> : <>
       <nav className="billing-learners" aria-label="Choose a learner">{profiles.map((profile) => <Link key={profile.id} className="pill-outline small" href={`/billing?learner=${profile.id}`} aria-current={selected.id === profile.id ? "page" : undefined}>{profile.name}</Link>)}</nav>
-      <section className="account-card"><h2>{selected.name}’s plan</h2><p>{PLAN_NAMES[selected.plan]}{selected.sponsored ? " · sponsored by your school" : selected.expiresAt ? ` · until ${date(selected.expiresAt)}` : " · choose a plan below to start studying"}</p>
+      <section className="account-card"><h2>{selected.name}’s plan</h2><p>{PLAN_NAMES[selected.plan]}{selected.sponsored ? " · sponsored by your school" : selected.expiresAt ? ` · until ${date(selected.expiresAt)}` : " · the first week of each subject is free, and a plan opens the rest"}</p>
         <p>Currently available for {selected.name}: {CURRICULUM_CLASS} {availableTo(selected.stream)}. Other classes and subjects will be added as their lessons are ready. Only buy if the available content suits your learner.</p>
-        {selected.sponsored && <Link href="/profiles" className="text-link">Open your learner’s study space</Link>}
+        {(selected.sponsored || selected.plan === "free") && <Link href="/profiles" className="text-link">{selected.sponsored ? "Open your learner’s study space" : `Try ${selected.name}’s free lessons first`}</Link>}
       </section>
       {!selected.sponsored && <>
         {selected.plan !== "free" && <p>Moving to a higher plan starts a new 105-day period at the full price shown. Unused days aren’t credited. Renewals are available after your current access expires.</p>}

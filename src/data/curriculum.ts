@@ -139,6 +139,16 @@ export function subjectOpenTo(subject: Subject, stream: StreamId | null | undefi
   return !stream || !subject.excludedStreams?.includes(stream);
 }
 
+// The free week of each subject: the first week of the first term it is taught in. Anyone with a learner can open it
+// without a plan, practice questions included. One week per subject, so a subject's later terms have none.
+const freeWeeks = new Map<string, string>();
+for (const term of curriculum) for (const subject of term.subjects) {
+  if (!freeWeeks.has(subject.slug) && subject.weeks[0]) freeWeeks.set(subject.slug, `${term.slug}/${subject.weeks[0].slug}`);
+}
+export function isFreeWeek(termSlug: string, subjectSlug: string, weekSlug: string) {
+  return freeWeeks.get(subjectSlug) === `${termSlug}/${weekSlug}`;
+}
+
 export function lessonPath(term: Term, subject: Subject, week: Week) {
   return `/study/ss1/${term.slug}/${subject.slug}/${week.slug}`;
 }

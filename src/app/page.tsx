@@ -66,7 +66,7 @@ const PLAYBOOK = [
 const SOCIAL_FAQ = { q: "Can my child talk to strangers on Edify?", a: "No. Children only ever see classmates in their own school and class, and only after a parent has switched it on. Parents choose whether their child can be seen by the class, show when they are online, chat or send voice notes, can read and delete every message, and can remove or block any classmate. Children can block or report anyone, and other families only ever see a first name and class." };
 
 const FAQS = [
-  { q: "How much does Edify cost?", a: "Creating a family account is free. Study access costs ₦1,000 for Bronze, ₦3,000 for Silver or ₦5,000 for Gold per learner for 105 days (3½ months). Pay through Paystack, with no automatic renewal. Valid partner-school referral codes still unlock sponsored Gold." },
+  { q: "How much does Edify cost?", a: "Creating a family account is free, and so is the first week of every subject, practice questions included. Full access costs ₦1,000 for Bronze, ₦3,000 for Silver or ₦5,000 for Gold per learner for 105 days (3½ months). Pay through Paystack, with no automatic renewal. Valid partner-school referral codes still unlock sponsored Gold." },
   { q: "Which classes is Edify for?", a: "Edify currently focuses on senior secondary students in Nigeria: SS1, SS2 and SS3. SS1 lessons are available now; SS2 and SS3 lessons will be added as they are written and checked." },
   { q: "Which subjects are covered?", a: `Edify is built for every school subject. ${listWords(readySubjects)} ${readySubjects.length === 1 ? "is" : "are"} ready first, and more subjects are added one by one.${departmentNotes.length ? ` ${departmentNotes.join(" ")}` : ""}` },
   { q: "Does it follow the school syllabus?", a: "Yes. Topics follow the Nigerian scheme of work for each class, term by term and week by week, so what you read matches what was taught in class." },
@@ -191,7 +191,7 @@ export default function Home() {
               <a href="#how" className="pill-outline">See how it works</a>
             </div>
             <ul className="hero-facts">
-              <li><Check size={16} /> Plans from ₦1,000</li>
+              <li><Check size={16} /> Free lesson in every subject</li>
               <li><Check size={16} /> SS1 to SS3</li>
               <li><Check size={16} /> Works on any phone</li>
             </ul>
@@ -374,7 +374,7 @@ export default function Home() {
           <div className="plans-intro" data-reveal="left">
             <span className="kicker">Plans</span>
             <h2 id="plans-title">One plan per child, <span className="hl">for 105 days.</span></h2>
-            <p>Pick what each child needs. Brothers and sisters can be on different plans.</p>
+            <p>The first week of every subject is free, so your child can try it before you pay. Brothers and sisters can be on different plans.</p>
             <div className="beta-stamp">
               <Mascot pose="cheer" className="beta-mascot" />
               <div><strong>Pay securely with Paystack</strong><p>One payment covers 105 days (3½ months). No automatic renewal. Choose a plan for each learner.</p></div>
@@ -411,7 +411,7 @@ export default function Home() {
           </div>
           <Mascot pose="cheer" className="final-mascot mascot-badge float" />
           <h2>Your A1 starts this week.</h2>
-          <p>Create a family account, choose a learner plan and start studying.</p>
+          <p>Create a family account and try the first week of any subject free.</p>
           <div className="final-actions"><Link href="/signup" className="btn-light">Create an account <ArrowRight /></Link><Link href="/profiles" className="btn-line">Log in</Link></div>
         </div>
       </section>

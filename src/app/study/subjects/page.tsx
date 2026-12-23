@@ -2,7 +2,8 @@ import Link from "next/link";
 import { ArrowRight } from "@/components/icons";
 import { curriculum, subjectOpenTo, type Subject, type Term } from "@/data/curriculum";
 import { plural } from "@/data/catalog";
-import { requireLearner } from "@/lib/session";
+import UnlockPanel from "@/components/unlock-panel";
+import { requireAnyLearner } from "@/lib/session";
 import { loadStudy, percent } from "@/lib/study";
 
 export const metadata = { title: "Subjects & lessons — Edify" };
@@ -11,9 +12,9 @@ export const metadata = { title: "Subjects & lessons — Edify" };
 const schemePath = (term: Term, subject: Subject) => `/study/ss1/${term.slug}/${subject.slug}`;
 
 export default async function SubjectsPage({ searchParams }: { searchParams: Promise<{ term?: string | string[] }> }) {
-  const learner = await requireLearner();
+  const learner = await requireAnyLearner();
   const asked = (await searchParams).term;
-  const { loadFailed, term, terms, subjects, ownClass, contentClass } = await loadStudy(learner.id, learner.classLevel, learner.stream, typeof asked === "string" ? asked : undefined);
+  const { trial, loadFailed, term, terms, subjects, ownClass, contentClass } = await loadStudy(learner, typeof asked === "string" ? asked : undefined);
 
   return (
     <div className="page">
@@ -39,10 +40,14 @@ export default async function SubjectsPage({ searchParams }: { searchParams: Pro
         })}
       </nav>
 
+      {trial && <UnlockPanel learnerId={learner.id} />}
+
       <ul className="subject-cards" aria-label={`${term.name} subjects`}>
         {subjects.map(({ term: subjectTerm, subject, weeks, completed, ready }) => {
-          const upNext = weeks.find((row) => row.lesson && !row.completed);
-          const allDone = ready > 0 && !upNext;
+          const upNext = weeks.find((row) => row.open && !row.completed);
+          // Without a plan, everything after the free week is locked.
+          const locked = !upNext && weeks.some((row) => row.lesson && !row.open);
+          const allDone = ready > 0 && !upNext && !locked;
           return (
             <li key={subject.slug}>
               <article className="panel subject-card">
@@ -55,8 +60,8 @@ export default async function SubjectsPage({ searchParams }: { searchParams: Pro
                 </header>
                 <span className="meter" aria-hidden="true"><span style={{ transform: `scaleX(${weeks.length ? completed / weeks.length : 0})` }} /></span>
                 <p className="subject-next">
-                  <small>{upNext ? "Up next" : allDone ? "All done" : "Coming soon"}</small>
-                  <strong>{upNext ? `${upNext.week.label} · ${upNext.week.topic}` : allDone ? "Every lesson is finished. Review any week whenever you like." : "The first lessons are being written."}</strong>
+                  <small>{upNext ? (trial ? "Free lesson" : "Up next") : locked ? "Needs a plan" : allDone ? "All done" : "Coming soon"}</small>
+                  <strong>{upNext ? `${upNext.week.label} · ${upNext.week.topic}` : locked ? "Choose a plan to open these weeks." : allDone ? "Every lesson is finished. Review any week whenever you like." : "The first lessons are being written."}</strong>
                 </p>
                 <span className="subject-card-action">Open scheme of work <ArrowRight size={14} /></span>
               </article>
