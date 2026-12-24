@@ -45,6 +45,15 @@ export const chem2Week2: Lesson = {
         "A heated gas at constant pressure must take up more space, and a compressed gas at constant temperature must have a higher pressure. If your answer goes the wrong way, check whether you used kelvin and whether you turned the ratio upside down.",
       ],
     },
+    {
+      heading: "5. Worked examples with the combined law",
+      paragraphs: [
+        "Three steps solve almost every gas-law question. First, write down which quantities change and which stay fixed. Second, convert every temperature to kelvin. Third, choose the law that matches the fixed quantity, or use the combined law when two or more quantities change. Writing the steps down keeps the working tidy, and it makes it easier to see a mistake.",
+        "Example 1: a syringe holds 60 cm³ of air at 27 °C and 100 kPa. The plunger is pushed in until the volume is 40 cm³, and the temperature rises to 47 °C. Convert the temperatures: T₁ = 300 K and T₂ = 320 K. Then P₂ = (P₁V₁T₂) ÷ (T₁V₂) = (100 × 60 × 320) ÷ (300 × 40) = 160 kPa. The volume fell and the temperature rose, so the pressure must be higher than 100 kPa, and 160 kPa fits that.",
+        "Example 2: a tyre gauge reads 200 kPa at 290 K. The volume of the tyre does not change, so the pressure law applies. At 305 K, P₂ = 200 × 305 ÷ 290 = 210 kPa, to the nearest kPa. The reading rises because the temperature has risen.",
+        "The most common mistake is to use the Celsius temperature directly. Using 27 instead of 300 K gives a wrong answer, even when the working looks correct. Always convert first.",
+      ],
+    },
   ] as LessonSection[],
   hiddenFacts: [
     "Charles' law needs the kelvin temperature. Using degrees Celsius gives a wrong answer.",
@@ -98,7 +107,7 @@ export const chem2Week2: Lesson = {
     { number: 8, kind: "Objective", prompt: "The temperature 47 °C in kelvin is", options: ["320 K", "273 K", "226 K", "47 K"], answer: "A" },
     { number: 9, kind: "Objective", prompt: "A gas at constant volume has a pressure of 100 kPa at 300 K. At 450 K its pressure is", options: ["66.7 kPa", "100 kPa", "150 kPa", "450 kPa"], answer: "C" },
     { number: 10, kind: "Objective", prompt: "A graph of volume against temperature in kelvin, for a fixed mass of gas at constant pressure, is", options: ["a curve", "a horizontal line", "a straight line through the origin", "a line with a negative gradient"], answer: "C" },
-    { number: 11, kind: "Objective", prompt: "The pressure of a gas in a sealed car tyre rises on a hot day because", options: ["the gas molecules become smaller", "new gas is produced", "the tyre loses mass", "the molecules move faster and hit the walls harder and more often"], answer: "D" },
+    { number: 11, kind: "Objective", prompt: "The pressure of a gas in a sealed car tyre rises on a hot day because", options: ["the gas molecules become smaller in the heat", "new gas is produced inside the tyre as it warms", "the tyre loses mass through its rubber walls", "the molecules move faster and hit the walls more often"], answer: "D" },
     { number: 12, kind: "Objective", prompt: "For a fixed mass of gas, the quantity PV/T is", options: ["changing", "zero", "equal to the mass", "constant"], answer: "D" },
     { number: 13, kind: "Objective", prompt: "A gas occupies 500 cm³ at 300 K and constant pressure. When it is heated to 360 K, its volume becomes", options: ["833 cm³", "600 cm³", "550 cm³", "420 cm³"], answer: "B" },
     { number: 14, kind: "Objective", prompt: "The temperature at which the volume of a gas would reach zero, if the Charles' law line were extended, is", options: ["−273 °C", "−100 °C", "0 °C", "273 °C"], answer: "A" },

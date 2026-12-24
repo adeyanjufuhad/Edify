@@ -49,6 +49,20 @@ export const chem2Week8: Lesson = {
         "Litmus is red in acid and blue in alkali. Methyl orange is red in acid and yellow in alkali. Phenolphthalein is colourless in acid and pink in alkali. Universal indicator gives a range of colours across the pH scale; it is green at about pH 7, red at low pH and violet at high pH. Ammonia gas turns damp red litmus paper blue.",
       ],
     },
+    {
+      heading: "5. Worked example: neutralisation",
+      paragraphs: [
+        "A neutralisation question gives you a volume and a concentration, and asks for a mass or a volume of the other reagent. Work in moles. Moles = concentration (mol dm⁻³) × volume (dm³). Convert 25.0 cm³ to 0.025 dm³ first.",
+        "Example: 25.0 cm³ of 0.10 mol dm⁻³ hydrochloric acid is neutralised by sodium hydroxide. Moles of HCl = 0.10 × 0.025 = 0.0025 mol. The equation NaOH + HCl → NaCl + H₂O is in a 1:1 ratio, so 0.0025 mol of NaOH is needed.",
+      ],
+    },
+    {
+      heading: "6. Reading pH from hydrogen ion concentration",
+      paragraphs: [
+        "The pH is the negative logarithm of the hydrogen ion concentration: pH = −log[H⁺]. A solution with [H⁺] = 1 × 10⁻³ mol dm⁻³ has pH 3. Each fall of one pH unit means ten times more hydrogen ions, so a solution of pH 3 has ten times the hydrogen ion concentration of pH 4, and a thousand times that of pH 6.",
+        "You do not need a calculator for simple cases. Remember that a concentration of 10⁻ⁿ mol dm⁻³ gives pH n, for whole-number powers of ten.",
+      ],
+    },
   ] as LessonSection[],
   hiddenFacts: [
     "Alkaline solutions contain hydroxide ions, OH⁻.",
@@ -94,7 +108,7 @@ export const chem2Week8: Lesson = {
     ],
   },
   questions: [
-    { number: 1, kind: "Objective", prompt: "A soluble base is called an", options: ["acid", "salt", "indicator", "alkali"], answer: "D" },
+    { number: 1, kind: "Objective", prompt: "What is the name for a soluble base?", options: ["acid", "salt", "indicator", "alkali"], answer: "D" },
     { number: 2, kind: "Objective", prompt: "The pH of pure water at 25 °C is", options: ["0", "1", "7", "14"], answer: "C" },
     { number: 3, kind: "Objective", prompt: "Which solution has the lowest pH?", options: ["pH 7", "pH 2", "pH 9", "pH 12"], answer: "B" },
     { number: 4, kind: "Objective", prompt: "A solution of pH 2 has how many times more hydrogen ions than a solution of pH 4?", options: ["100 times", "10 times", "4 times", "2 times"], answer: "A" },
@@ -108,7 +122,7 @@ export const chem2Week8: Lesson = {
     { number: 12, kind: "Objective", prompt: "Alkaline solutions contain", options: ["OH⁻ ions", "H⁺ ions", "Cl⁻ ions only", "no ions"], answer: "A" },
     { number: 13, kind: "Objective", prompt: "Neutralisation reactions are usually", options: ["exothermic", "endothermic", "photochemical", "explosive"], answer: "A" },
     { number: 14, kind: "Objective", prompt: "A solution has a pH of 12. Compared with a solution of pH 10, its hydroxide ion concentration is", options: ["100 times smaller", "100 times greater", "10 times greater", "the same"], answer: "B" },
-    { number: 15, kind: "Objective", prompt: "The pH scale measures the", options: ["mass of the solution", "concentration of hydrogen ions", "volume of a gas", "boiling point"], answer: "B" },
+    { number: 15, kind: "Objective", prompt: "The pH scale measures the", options: ["mass of the solution in grams per cubic decimetre", "concentration of hydrogen ions", "volume of a gas collected over water", "boiling point of the solution at sea level"], answer: "B" },
     { number: 16, kind: "Theory", prompt: "Write the balanced symbol equation for the reaction of sodium hydroxide with sulphuric acid to form sodium sulphate and water.", answer: "2NaOH + H₂SO₄ → Na₂SO₄ + 2H₂O. Two moles of NaOH are needed for each mole of H₂SO₄." },
     { number: 17, kind: "Theory", prompt: "Explain why pure water at 25 °C has a pH of 7 and is described as neutral.", answer: "Water ionises slightly, so that the concentrations of hydrogen ions and hydroxide ions are equal, each 1 × 10⁻⁷ mol dm⁻³ at 25 °C. Equal H⁺ and OH⁻ concentrations make the solution neutral, which is pH 7." },
     { number: 18, kind: "Theory", prompt: "Calculate the mass of sodium hydroxide (molar mass 40 g mol⁻¹) needed to neutralise 0.10 mol of hydrochloric acid.", answer: "NaOH + HCl → NaCl + H₂O, so the mole ratio is 1:1. Moles of NaOH = 0.10 mol. Mass = 0.10 × 40 = 4.0 g." },
