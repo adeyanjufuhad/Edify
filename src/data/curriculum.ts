@@ -103,6 +103,34 @@ export const curriculum: Term[] = [
   },
   {
     slug: "second-term", name: "Second Term", subjects: [
+      // Lagos State unified scheme, SSS1 Second Term. Mathematics is not offered to Arts, as in First Term.
+      // Topics from syllabus.ng and schoolings.org; see docs/second-term-scheme.md.
+      { slug: "mathematics", name: "Mathematics", excludedStreams: ["arts"], weeks: [
+        { slug: "week-1", label: "Week 01", topic: "Constructions: triangles, bisectors and 30°, 45°, 60°, 90°" },
+        { slug: "week-2", label: "Week 02", topic: "Constructions: copying angles, quadrilaterals and loci" },
+        { slug: "week-3", label: "Week 03", topic: "Proofs of basic theorems: angles of a triangle and exterior angles" },
+        { slug: "week-4", label: "Week 04", topic: "Riders: parallel lines, polygons, congruence and the intercept theorem" },
+        { slug: "week-5", label: "Week 05", topic: "Trigonometric ratios of a right-angled triangle" },
+        { slug: "week-6", label: "Week 06", topic: "Trigonometric ratios of 30°, 45° and 60°" },
+        { slug: "week-7", label: "Week 07", topic: "Trigonometry in problems: elevation and depression" },
+        { slug: "week-8", label: "Week 08", topic: "Trigonometric ratios and the unit circle" },
+        { slug: "week-9", label: "Week 09", topic: "Graph of sine" },
+        { slug: "week-10", label: "Week 10", topic: "Graphs of cosine and tangent" },
+        { slug: "weeks-11-12", label: "Weeks 11–12", topic: "Revision & examination" },
+      ] },
+      { slug: "physics", name: "Physics", weeks: [
+        { slug: "week-1", label: "Week 01", topic: "Work, energy and power I" },
+        { slug: "week-2", label: "Week 02", topic: "Work, energy and power II" },
+        { slug: "week-3", label: "Week 03", topic: "Work, energy and power III" },
+        { slug: "week-4", label: "Week 04", topic: "Heat energy I: temperature and thermometers" },
+        { slug: "week-5", label: "Week 05", topic: "Heat energy II: change of state and expansion" },
+        { slug: "week-6", label: "Week 06", topic: "Heat energy III: transmission of heat" },
+        { slug: "week-7", label: "Week 07", topic: "Electric charges I: production and types of charge" },
+        { slug: "week-8", label: "Week 08", topic: "Electric charges II: distribution and storage of charge" },
+        { slug: "week-9", label: "Week 09", topic: "Electric charges III: charged points" },
+        { slug: "week-10", label: "Week 10", topic: "Overview of the term's work" },
+        { slug: "weeks-11-12", label: "Weeks 11–12", topic: "Revision & examination" },
+      ] },
       // Lagos State unified scheme, SSS1 Second Term (English Studies). For every department.
       { slug: "english", name: "English Language", weeks: [
         { slug: "week-1", label: "Week 01", topic: "Traditional religion words; tense forms; supporting details" },
