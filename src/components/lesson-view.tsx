@@ -199,6 +199,15 @@ export default function LessonView({ lesson, crumbs, initialCompleted, initialNo
                 <h3>{section.heading}</h3>
                 {section.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
                 {section.points && <ul>{section.points.map((point) => <li key={point}>{point}</li>)}</ul>}
+                {section.table && (
+                  <div className="note-table" role="region" aria-label={section.table.caption} tabIndex={0}>
+                    <table>
+                      <caption>{section.table.caption}</caption>
+                      <thead><tr>{section.table.head.map((cell, index) => <th key={index} scope="col">{cell}</th>)}</tr></thead>
+                      <tbody>{section.table.rows.map((row, index) => <tr key={index}>{row.map((cell, column) => <td key={column} className={/^[(−]?₦?[\d,.]+\)?%?$/.test(cell) ? "num" : undefined}>{cell}</td>)}</tr>)}</tbody>
+                    </table>
+                  </div>
+                )}
                 {section.diagram && <div className="diagram-description"><strong>Diagram to draw</strong><p>{section.diagram}</p></div>}
               </article>
             ))}

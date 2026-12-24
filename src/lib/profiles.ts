@@ -90,12 +90,12 @@ export async function deleteProfile(parentId: string, profileId: string) {
   await deleteLearnerData(parentId, profileId);
 }
 
-// The department (stream) of a learner, or null for a junior or a senior who has not chosen one.
-// The caller must already know the id from a trusted place, such as a classmate link.
-export async function streamForLearner(profileId: string): Promise<StreamId | null> {
+// A learner's class and department (stream: null for a junior or a senior who has not chosen one), which decide the
+// subjects they study. The caller must already know the id from a trusted place, such as a classmate link.
+export async function viewerForLearner(profileId: string): Promise<{ classLevel: string; stream: StreamId | null } | null> {
   if (!UUID_PATTERN.test(profileId)) return null;
-  const rows = await database()`select stream from public.learner_profiles where id = ${profileId}`;
-  return isStreamId(rows[0]?.stream) ? rows[0].stream : null;
+  const rows = await database()`select class_level, stream from public.learner_profiles where id = ${profileId}`;
+  return rows[0] ? { classLevel: rows[0].class_level as string, stream: isStreamId(rows[0].stream) ? rows[0].stream : null } : null;
 }
 
 // The plan a learner has right now (paid access, or the sponsored Gold from a referral code).

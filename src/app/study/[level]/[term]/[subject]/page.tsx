@@ -2,26 +2,28 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check, Lock } from "@/components/icons";
 import { catalog, plural } from "@/data/catalog";
+import { classFromPath, classOpenTo, contentClassFor } from "@/data/curriculum";
 import UnlockPanel from "@/components/unlock-panel";
 import { requireAnyLearner } from "@/lib/session";
 import { loadStudy, percent } from "@/lib/study";
 
-type Params = { term: string; subject: string };
+type Params = { level: string; term: string; subject: string };
 
-const findSubject = (term: string, subject: string) => catalog.find((entry) => entry.term.slug === term && entry.subject.slug === subject);
+const findSubject = ({ level, term, subject }: Params) => catalog.find((entry) => entry.term.classLevel === classFromPath(level) && entry.term.slug === term && entry.subject.slug === subject);
 
 export async function generateMetadata({ params }: { params: Promise<Params> }) {
-  const { term, subject } = await params;
-  const entry = findSubject(term, subject);
+  const entry = findSubject(await params);
   return { title: entry ? `${entry.subject.name} scheme of work — Edify` : "Edify" };
 }
 
 // A subject's scheme of work: its week-by-week plan, with the learner's progress, linking to each lesson.
 export default async function SchemeOfWorkPage({ params }: { params: Promise<Params> }) {
-  const { term: termSlug, subject: subjectSlug } = await params;
-  if (!findSubject(termSlug, subjectSlug)) notFound();
+  const { level, term: termSlug, subject: subjectSlug } = await params;
+  const lessonClass = classFromPath(level);
+  if (!lessonClass || !findSubject({ level, term: termSlug, subject: subjectSlug })) notFound();
   const learner = await requireAnyLearner();
-  const { trial, loadFailed, term, subjects, ownClass, contentClass } = await loadStudy(learner, termSlug);
+  if (!classOpenTo(lessonClass, learner.classLevel)) notFound();
+  const { trial, loadFailed, term, subjects, ownClass, contentClass } = await loadStudy(learner, termSlug, lessonClass);
   const entry = subjects.find((row) => row.term.slug === termSlug && row.subject.slug === subjectSlug);
   if (!entry) notFound();
 
@@ -35,7 +37,7 @@ export default async function SchemeOfWorkPage({ params }: { params: Promise<Par
         <div>
           <span className="kicker">{contentClass} · {term.name} · Scheme of work</span>
           <h1>{subject.name}</h1>
-          <p>{ownClass ? `The week-by-week plan for ${term.name.toLowerCase()} ${subject.name}. Work through it in order, and finished lessons stay open for revision.` : `${learner.classLevel} lessons are on the way. You can read ahead with this ${contentClass} ${subject.name} plan.`}</p>
+          <p>{ownClass ? `The week-by-week plan for ${term.name.toLowerCase()} ${subject.name}. Work through it in order, and finished lessons stay open for revision.` : contentClassFor(learner.classLevel) === learner.classLevel ? `The ${contentClass} plan for ${term.name.toLowerCase()} ${subject.name}, open for revision.` : `${learner.classLevel} lessons are on the way. Until then you can use this ${contentClass} ${subject.name} plan.`}</p>
         </div>
         {upNext && <Link href={upNext.href} className="pill-button">{trial ? "Open free lesson" : completed ? "Continue" : "Start"}: {upNext.week.label} <ArrowRight /></Link>}
       </header>

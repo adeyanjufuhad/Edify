@@ -1,15 +1,12 @@
 import Link from "next/link";
 import { ArrowRight } from "@/components/icons";
-import { curriculum, subjectOpenTo, type Subject, type Term } from "@/data/curriculum";
+import { subjectOpenTo, subjectPath, termsOf } from "@/data/curriculum";
 import { plural } from "@/data/catalog";
 import UnlockPanel from "@/components/unlock-panel";
 import { requireAnyLearner } from "@/lib/session";
 import { loadStudy, percent } from "@/lib/study";
 
 export const metadata = { title: "Subjects & lessons — Edify" };
-
-// Each subject's scheme of work (its week-by-week plan) lives one level down.
-const schemePath = (term: Term, subject: Subject) => `/study/ss1/${term.slug}/${subject.slug}`;
 
 export default async function SubjectsPage({ searchParams }: { searchParams: Promise<{ term?: string | string[] }> }) {
   const learner = await requireAnyLearner();
@@ -29,7 +26,7 @@ export default async function SubjectsPage({ searchParams }: { searchParams: Pro
       {loadFailed && <p role="alert" className="form-error">Your progress could not be loaded. Refresh the page to try again.</p>}
 
       <nav className="term-tabs" aria-label="Terms">
-        {curriculum.map((t) => {
+        {termsOf(contentClass).map((t) => {
           const active = t.slug === term.slug;
           const count = t.subjects.filter((subject) => subjectOpenTo(subject, learner.stream)).length;
           const label = <>{t.name}<small>{count ? plural(count, "subject") : "Soon"}</small></>;
@@ -54,7 +51,7 @@ export default async function SubjectsPage({ searchParams }: { searchParams: Pro
                 <header className="subject-card-head">
                   <span className="subject-symbol" aria-hidden="true">{subject.name[0]}</span>
                   <div className="subject-card-title">
-                    <h2><Link href={schemePath(subjectTerm, subject)} className="subject-link">{subject.name}<span className="sr-only"> scheme of work</span></Link></h2>
+                    <h2><Link href={subjectPath(subjectTerm, subject)} className="subject-link">{subject.name}<span className="sr-only"> scheme of work</span></Link></h2>
                     <span>{completed} of {plural(weeks.length, "lesson")} done · {percent(completed, weeks.length)}%</span>
                   </div>
                 </header>

@@ -1,4 +1,4 @@
-import { curriculum, isFreeWeek, lessonPath, subjectOpenTo, type Subject, type Term, type Week } from "./curriculum";
+import { classOpenTo, contentClassFor, curriculum, isFreeWeek, lessonPath, subjectOpenTo, type Subject, type Term, type Week } from "./curriculum";
 import { getLesson, lessons } from "./lessons";
 import type { Lesson } from "./lessons/types";
 import { STREAMS, streamLabel, type StreamId } from "./streams";
@@ -6,9 +6,9 @@ import { STREAMS, streamLabel, type StreamId } from "./streams";
 export type CatalogWeek = { week: Week; lesson: Lesson | undefined; href: string };
 export type CatalogSubject = { term: Term; subject: Subject; weeks: CatalogWeek[]; ready: number };
 
-// Every subject in the curriculum (all terms), with the weeks that already have a published lesson.
+// Every subject in the curriculum (all classes and terms), with the weeks that already have a published lesson.
 export const catalog: CatalogSubject[] = curriculum.flatMap((term) => term.subjects.map((subject) => {
-  const weeks = subject.weeks.map((week) => ({ week, lesson: getLesson(term.slug, subject.slug, week.slug), href: lessonPath(term, subject, week) }));
+  const weeks = subject.weeks.map((week) => ({ week, lesson: getLesson(term.classLevel, term.slug, subject.slug, week.slug), href: lessonPath(term, subject, week) }));
   return { term, subject, weeks, ready: weeks.filter((entry) => entry.lesson).length };
 }));
 
@@ -22,6 +22,7 @@ export const totals = {
 
 // The subjects that have at least one published lesson, for copy that names them.
 export const readySubjects = [...new Set(catalog.filter((entry) => entry.ready > 0).map((entry) => entry.subject.name))];
+// "SS1 and SS2": the classes with lessons, for copy that names them.
 export const listWords = (items: string[]) => new Intl.ListFormat("en-GB", { style: "long", type: "conjunction" }).format(items);
 
 export function plural(count: number, word: string) {
@@ -35,19 +36,31 @@ export const lessonIndex: ReadonlyMap<string, LessonEntry> = new Map(
   catalog.flatMap(({ term, subject, weeks }) => weeks.flatMap((entry) => (entry.lesson ? [[entry.lesson.id, { ...entry, term, subject, lesson: entry.lesson }] as const] : []))),
 );
 
-// What one learner can see, by department (stream). Everything that lists subjects or opens a lesson for a
-// signed-in learner goes through these, so a subject that is not offered to a department stays out of sight.
-export const catalogFor = (stream: StreamId | null | undefined) => catalog.filter((entry) => subjectOpenTo(entry.subject, stream));
-export const readyLessonsFor = (stream: StreamId | null | undefined) => catalogFor(stream).reduce((sum, entry) => sum + entry.ready, 0);
-export function lessonOpenTo(lessonId: string, stream: StreamId | null | undefined) {
+// The parts of a learner's profile that decide what they can see. A LearnerProfile fits.
+export type Viewer = { classLevel: string; stream: StreamId | null };
+
+// What one learner studies: their class (see contentClassFor) and department (stream). Everything that lists subjects
+// for a signed-in learner goes through this, so a subject that is not offered to a department stays out of sight.
+export function catalogFor(viewer: Viewer) {
+  const contentClass = contentClassFor(viewer.classLevel);
+  return catalog.filter((entry) => entry.term.classLevel === contentClass && subjectOpenTo(entry.subject, viewer.stream));
+}
+export const readyLessonsFor = (viewer: Viewer) => catalogFor(viewer).reduce((sum, entry) => sum + entry.ready, 0);
+// Whether a learner may open a lesson: their department takes the subject, and the lesson is from the class they study
+// or an earlier one. A learner who moves up keeps their old lessons and notes.
+export function lessonOpenTo(lessonId: string, viewer: Viewer) {
   const entry = lessonIndex.get(lessonId);
-  return !!entry && subjectOpenTo(entry.subject, stream);
+  return !!entry && subjectOpenTo(entry.subject, viewer.stream) && classOpenTo(entry.term.classLevel, viewer.classLevel);
+}
+// Whether the lesson belongs to the class the learner studies now, for progress totals.
+export function lessonInClass(lessonId: string, viewer: Viewer) {
+  return lessonOpenTo(lessonId, viewer) && lessonIndex.get(lessonId)!.term.classLevel === contentClassFor(viewer.classLevel);
 }
 
 // Lessons that open without a plan (see isFreeWeek).
 export function isFreeLesson(lessonId: string) {
   const entry = lessonIndex.get(lessonId);
-  return !!entry && isFreeWeek(entry.term.slug, entry.subject.slug, entry.week.slug);
+  return !!entry && isFreeWeek(entry.term.classLevel, entry.term.slug, entry.subject.slug, entry.week.slug);
 }
 
 const departments = (ids: readonly StreamId[]) => listWords(ids.map((id) => streamLabel(id) ?? id));

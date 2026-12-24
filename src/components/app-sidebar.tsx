@@ -29,7 +29,7 @@ type MenuItem = { href: string; label: string; icon: (props: { size?: number }) 
 function isActive(pathname: string, href: string) {
   if (href === "/study") return pathname === "/study";
   if (href === "/study/challenges") return pathname.startsWith(href) && !pathname.startsWith("/study/challenges/leaderboard");
-  if (href === "/study/subjects") return pathname.startsWith("/study/subjects") || pathname.startsWith("/study/ss1");
+  if (href === "/study/subjects") return pathname.startsWith("/study/subjects") || /^\/study\/(jss|ss)\d/.test(pathname);
   return pathname.startsWith(href);
 }
 

@@ -219,10 +219,11 @@ export const lessons: Record<string, Lesson> = {
 
 export const lessonIds: ReadonlySet<string> = new Set(Object.values(lessons).map((lesson) => lesson.id));
 
-export function lessonKey(term: string, subject: string, week: string) {
-  return `${term}/${subject}/${week}`;
+// SS1 came first, so its keys have no class in front; every other class does ("ss2/second-term/physics/week-1").
+export function lessonKey(classLevel: string, term: string, subject: string, week: string) {
+  return `${classLevel === "SS1" ? "" : `${classLevel.toLowerCase()}/`}${term}/${subject}/${week}`;
 }
 
-export function getLesson(term: string, subject: string, week: string): Lesson | undefined {
-  return lessons[lessonKey(term, subject, week)];
+export function getLesson(classLevel: string, term: string, subject: string, week: string): Lesson | undefined {
+  return lessons[lessonKey(classLevel, term, subject, week)];
 }

@@ -1,5 +1,5 @@
-import { catalog } from "@/data/catalog";
-import type { StreamId } from "@/data/streams";
+import { catalog, type Viewer } from "@/data/catalog";
+import { contentClassFor, subjectOpenTo, type ClassLevel, type Subject } from "@/data/curriculum";
 import { database } from "@/lib/db";
 import { examGrade } from "@/lib/grades";
 
@@ -21,8 +21,8 @@ const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{
 
 type BankQuestion = { key: string; number: number; prompt: string; options: string[]; answer: Letter; explanation?: string };
 export type BankLesson = { id: string; label: string; topic: string; href: string; from: number; to: number; questions: BankQuestion[] };
-// `excludedStreams`: the departments this subject is not offered to (see src/data/curriculum.ts).
-export type CbtBank = { key: string; subject: string; term: string; lessons: BankLesson[]; excludedStreams?: readonly StreamId[] };
+// One subject in one term of one class. `offered` is its curriculum entry, which knows the departments that take it.
+export type CbtBank = { key: string; classLevel: ClassLevel; termSlug: string; subject: string; term: string; lessons: BankLesson[]; offered: Subject };
 
 // "week-3" -> [3, 3], "weeks-4-5" -> [4, 5]
 function weekSpan(slug: string): [number, number] {
@@ -42,19 +42,18 @@ export const cbtBanks: CbtBank[] = catalog.flatMap(({ term, subject, weeks }) =>
     const [from, to] = weekSpan(week.slug);
     return questions.length ? [{ id: lesson.id, label: week.label, topic: week.topic, href, from, to, questions }] : [];
   });
-  return lessons.length ? [{ key: `${term.slug}/${subject.slug}`, subject: subject.name, term: term.name, lessons, excludedStreams: subject.excludedStreams }] : [];
+  return lessons.length ? [{ key: `${term.classLevel === "SS1" ? "" : `${term.classLevel.toLowerCase()}/`}${term.slug}/${subject.slug}`, classLevel: term.classLevel, termSlug: term.slug, subject: subject.name, term: term.name, lessons, offered: subject }] : [];
 });
 
 // The banks one learner may use. Marking and old attempts still look questions up in every bank.
-const bankOpenTo = (bank: CbtBank, stream: StreamId | null | undefined) => !stream || !bank.excludedStreams?.includes(stream);
-export const banksFor = (stream: StreamId | null | undefined) => cbtBanks.filter((bank) => bankOpenTo(bank, stream));
+export const banksFor = (viewer: Viewer) => cbtBanks.filter((bank) => bank.classLevel === contentClassFor(viewer.classLevel) && subjectOpenTo(bank.offered, viewer.stream));
 
 const questionIndex = new Map(cbtBanks.flatMap((bank) => bank.lessons.flatMap((lesson) => lesson.questions.map((q) => [q.key, { q, lesson }] as const))));
 const lessonIndex = new Map(cbtBanks.flatMap((bank) => bank.lessons.map((lesson) => [lesson.id, { lesson, bank }] as const)));
 
 // What the setup screen needs (no questions or answers).
-export function bankSummaries(stream: StreamId | null) {
-  return banksFor(stream).map(({ key, subject, term, lessons }) => ({
+export function bankSummaries(viewer: Viewer) {
+  return banksFor(viewer).map(({ key, subject, term, lessons }) => ({
     key, subject, term,
     lessons: lessons.map(({ id, label, topic, from, to, questions }) => ({ id, label, topic, from, to, count: questions.length })),
   }));
@@ -69,13 +68,13 @@ function intParam(params: URLSearchParams, name: string) {
 }
 
 // Reads a paper's settings from the exam URL. Missing count/time fall back to the defaults.
-// `stream` is the learner's department: a subject that is not offered to it cannot be asked for.
-export function parsePaperSpec(params: URLSearchParams, stream: StreamId | null): PaperSpec | { error: string } {
+// `viewer` is the learner: a subject that their class or department does not take cannot be asked for.
+export function parsePaperSpec(params: URLSearchParams, viewer: Viewer): PaperSpec | { error: string } {
   const mode = params.get("mode");
   if (!mode || !(mode in CBT_MODES)) return { error: "Choose a test type." };
-  const allowed = banksFor(stream);
+  const allowed = banksFor(viewer);
   const wanted = params.get("bank");
-  if (wanted && cbtBanks.some((entry) => entry.key === wanted) && !allowed.some((entry) => entry.key === wanted)) return { error: "That subject is not part of your department." };
+  if (wanted && cbtBanks.some((entry) => entry.key === wanted) && !allowed.some((entry) => entry.key === wanted)) return { error: "That subject is not part of your class or department." };
   const bank = allowed.find((entry) => entry.key === wanted) ?? allowed[0];
   if (!bank) return { error: "No lessons are ready for tests yet." };
 
@@ -178,8 +177,8 @@ export type AttemptAnswer = { q: string; picked: Letter | null; correct: Letter;
 export type Submission = { params: string; picks: Record<string, string>; flags: string[]; durationSeconds: number };
 
 // Rebuilds the paper from its settings and marks it. The browser only sends the settings and the picks.
-export function gradeSubmission(input: Submission, stream: StreamId | null) {
-  const spec = parsePaperSpec(new URLSearchParams(input.params), stream);
+export function gradeSubmission(input: Submission, viewer: Viewer) {
+  const spec = parsePaperSpec(new URLSearchParams(input.params), viewer);
   if ("error" in spec) return { error: spec.error };
   const paper = buildPaper(spec);
   const flags = new Set(Array.isArray(input.flags) ? input.flags : []);

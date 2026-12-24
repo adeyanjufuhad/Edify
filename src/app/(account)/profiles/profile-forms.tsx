@@ -2,7 +2,7 @@
 
 import { useActionState, useRef, useState } from "react";
 import type { LearnerProfile } from "@/lib/profiles";
-import { OFFERED_CLASS_LEVELS, isClassLevel } from "@/data/curriculum";
+import { OFFERED_CLASS_LEVELS, contentClassFor, isClassLevel } from "@/data/curriculum";
 import { SUGGESTED_SCHOOLS } from "@/data/schools";
 import { STREAMS, isSeniorClass, streamLabel } from "@/data/streams";
 import PlanBadge from "@/components/plan-badge";
@@ -147,17 +147,19 @@ export function AddProfileForm() {
 function ClassAndStream({ initialClass, initialStream, currentClass, idPrefix = "learner" }: { initialClass?: string; initialStream?: string; currentClass?: string; idPrefix?: string }) {
   const [level, setLevel] = useState(initialClass ?? "");
   const senior = isSeniorClass(level);
+  // The class has no lessons of its own yet.
+  const waiting = isClassLevel(level) && contentClassFor(level) !== level;
   // Only the offered (senior) classes can be chosen, plus the class a learner already has, so an edit form for a
   // junior learner added earlier still shows their class.
   const classes: readonly string[] = currentClass && isClassLevel(currentClass) && !(OFFERED_CLASS_LEVELS as readonly string[]).includes(currentClass) ? [currentClass, ...OFFERED_CLASS_LEVELS] : OFFERED_CLASS_LEVELS;
   return <>
     <div className="field">
       <label htmlFor={`${idPrefix}-class`}>Class</label>
-      <select id={`${idPrefix}-class`} name="classLevel" value={classes.includes(level) ? level : ""} onChange={(event) => setLevel(event.target.value)} required aria-describedby={level === "SS2" || level === "SS3" ? `${idPrefix}-class-help` : undefined}>
+      <select id={`${idPrefix}-class`} name="classLevel" value={classes.includes(level) ? level : ""} onChange={(event) => setLevel(event.target.value)} required aria-describedby={waiting ? `${idPrefix}-class-help` : undefined}>
         <option value="" disabled>Choose a class…</option>
         {classes.map((item) => <option key={item} value={item}>{item}</option>)}
       </select>
-      {(level === "SS2" || level === "SS3") && <span className="field-help" id={`${idPrefix}-class-help`}>Only SS1 lessons are ready now. {level} lessons are coming later.</span>}
+      {waiting && <span className="field-help" id={`${idPrefix}-class-help`}>{level} lessons are coming later. Until then this learner can use the {contentClassFor(level)} lessons.</span>}
     </div>
     {senior && (
       <div className="field">

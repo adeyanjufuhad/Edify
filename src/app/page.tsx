@@ -5,7 +5,7 @@ import { ArrowRight, Bolt, Check, Clock, Flag, Layers, Message, Monitor, Note, P
 import { chatEnabled, challengesEnabled, presenceEnabled, voiceEnabled } from "@/lib/social/flags";
 import { catalog, departmentNotes, listWords, notForLabel, plural, readySubjects, totals } from "@/data/catalog";
 import { naira, plansForDisplay, type Plan } from "@/data/plans";
-import type { Subject } from "@/data/curriculum";
+import { LESSON_CLASSES, type Subject } from "@/data/curriculum";
 import Mascot from "@/components/mascot";
 import HomeMenu from "@/components/home-menu";
 import ScrollMotion from "@/components/scroll-motion";
@@ -32,6 +32,11 @@ const SUBJECT_PITCH: Record<string, string> = {
   physics: "Quantities and units, measurement, motion and density, with every calculation worked step by step.",
   mathematics: "Number bases, indices, logarithms, sets and algebra, with every method shown line by line.",
   "further-mathematics": "Sets, surds, binary operations, functions and progressions, taken to the depth Further Maths exams expect.",
+  economics: "Economic systems, firms, population and labour, then costs, revenue and markets, with schedules and graphs explained.",
+  commerce: "Home and foreign trade, credit, insurance and consumer protection, with examples from Nigerian shops and markets.",
+  "financial-accounting": "Cash books, ledgers, final accounts and partnerships, with every entry shown and every account balanced.",
+  government: "Systems of government, constitutions and Nigeria’s political history, set out clearly with comparisons.",
+  "literature-in-english": "Drama, poetry and prose: the story, the characters, the themes and the techniques to write about.",
   english: "Sounds, vocabulary, grammar, comprehension and essay writing, one clear lesson for each week of the scheme.",
 };
 
@@ -65,9 +70,11 @@ const PLAYBOOK = [
 
 const SOCIAL_FAQ = { q: "Can my child talk to strangers on Edify?", a: "No. Children only ever see classmates in their own school and class, and only after a parent has switched it on. Parents choose whether their child can be seen by the class, show when they are online, chat or send voice notes, can read and delete every message, and can remove or block any classmate. Children can block or report anyone, and other families only ever see a first name and class." };
 
+const readyClasses = listWords([...LESSON_CLASSES]);
+
 const FAQS = [
   { q: "How much does Edify cost?", a: "Creating a family account is free, and so is the first week of every subject, practice questions included. Full access costs ₦1,000 for Bronze, ₦3,000 for Silver or ₦5,000 for Gold per learner for 105 days (3½ months). Pay through Paystack, with no automatic renewal. Valid partner-school referral codes still unlock sponsored Gold." },
-  { q: "Which classes is Edify for?", a: "Edify currently focuses on senior secondary students in Nigeria: SS1, SS2 and SS3. SS1 lessons are available now; SS2 and SS3 lessons will be added as they are written and checked." },
+  { q: "Which classes is Edify for?", a: `Edify currently focuses on senior secondary students in Nigeria: SS1, SS2 and SS3. ${readyClasses} lessons are available now, and more are added as they are written and checked.` },
   { q: "Which subjects are covered?", a: `Edify is built for every school subject. ${listWords(readySubjects)} ${readySubjects.length === 1 ? "is" : "are"} ready first, and more subjects are added one by one.${departmentNotes.length ? ` ${departmentNotes.join(" ")}` : ""}` },
   { q: "Does it follow the school syllabus?", a: "Yes. Topics follow the Nigerian scheme of work for each class, term by term and week by week, so what you read matches what was taught in class." },
   { q: "Who creates the account?", a: "A parent or guardian. They add each child as a learner, so one family account covers brothers and sisters." },
@@ -86,12 +93,14 @@ const CONFETTI: [number, number, number, number, string, number, number][] = [
 ];
 
 const vars = (values: Record<string, string | number>) => values as React.CSSProperties;
-// One landing card per subject, adding up every term that has lessons (“First and Second Term”).
-type SubjectSummary = { subject: Subject; terms: string[]; ready: number; questions: number; likely: number };
+// One landing card per subject, adding up every class and term that has lessons (“SS1 and SS2 · First and Second Term”).
+type SubjectSummary = { subject: Subject; classes: string[]; terms: string[]; ready: number; questions: number; likely: number };
 const subjectSummaries = Object.values(catalog.filter((entry) => entry.ready > 0).reduce<Record<string, SubjectSummary>>((all, { term, subject, weeks, ready }) => {
   const lessons = weeks.flatMap(({ lesson }) => (lesson ? [lesson] : []));
-  const row = (all[subject.slug] ??= { subject, terms: [], ready: 0, questions: 0, likely: 0 });
-  row.terms.push(term.name.replace(" Term", ""));
+  const row = (all[subject.slug] ??= { subject, classes: [], terms: [], ready: 0, questions: 0, likely: 0 });
+  if (!row.classes.includes(term.classLevel)) row.classes.push(term.classLevel);
+  const termName = term.name.replace(" Term", "");
+  if (!row.terms.includes(termName)) row.terms.push(termName);
   row.ready += ready;
   row.questions += lessons.reduce((sum, lesson) => sum + lesson.questions.length, 0);
   row.likely += lessons.reduce((sum, lesson) => sum + (lesson.quick?.likely.length ?? 0), 0);
@@ -185,7 +194,7 @@ export default function Home() {
         <div className="shell hero-inner">
           <div className="hero-copy">
             <h1><Words text="Study smarter," />{" "}<span className="hl"><Words text="one week" start={2} /></span>{" "}<Words text="at a time." start={4} /></h1>
-            <p className="hero-intro">Clear weekly notes, quick exam summaries and self-marking practice for senior secondary students. Start with SS1 lessons today; SS2 and SS3 lessons are coming later.</p>
+            <p className="hero-intro">Clear weekly notes, quick exam summaries and self-marking practice for senior secondary students. {readyClasses} lessons are ready today; SS3 lessons are coming later.</p>
             <div className="hero-actions">
               <Link href="/signup" className="pill-button">Create an account <ArrowRight /></Link>
               <a href="#how" className="pill-outline">See how it works</a>
@@ -324,11 +333,11 @@ export default function Home() {
       <section className="shell subjects" id="subjects" aria-labelledby="subjects-title">
         <div className="section-head" data-reveal><span className="kicker">Subjects</span><h2 id="subjects-title">Follow the term, <span className="hl">week by week.</span></h2><p>Arranged the way you learn it at school: class, term, subject, then week.</p></div>
         <div className="subject-cards" data-stagger>
-          {subjectSummaries.map(({ subject, terms, ready, questions, likely }) => {
+          {subjectSummaries.map(({ subject, classes, terms, ready, questions, likely }) => {
             const note = notForLabel(subject);
             return (
               <article className="subject-card" key={subject.slug}>
-                <header><span className="subject-symbol" aria-hidden="true">{subject.name[0]}</span><div><small>SS1 · {listWords(terms)} Term{note ? ` · ${note}` : ""}</small><h3>{subject.name}</h3></div></header>
+                <header><span className="subject-symbol" aria-hidden="true">{subject.name[0]}</span><div><small>{listWords(classes)} · {listWords(terms)} Term{note ? ` · ${note}` : ""}</small><h3>{subject.name}</h3></div></header>
                 <p className="subject-pitch">{SUBJECT_PITCH[subject.slug] ?? `${plural(ready, "weekly lesson")} with quick notes, full notes and practice that marks itself.`}</p>
                 <dl className="subject-stats">
                   <div><dt>weekly lessons</dt><dd>{ready}</dd></div>
@@ -343,7 +352,7 @@ export default function Home() {
           <article className="subject-card more" style={vars({ "--rest4": 4 - (readySubjectCount % 4 || 4) || 4, "--rest2": 2 - (readySubjectCount % 2 || 2) || 2 })}>
             <span className="more-mark" aria-hidden="true">+</span>
             <h3>More classes and subjects are on the way</h3>
-            <p>For SS1 to SS3, starting with SS1 lessons. Each subject appears here as soon as its first lessons are written and checked. SS2 and SS3 content is coming later.</p>
+            <p>Each subject appears here as soon as its first lessons are written and checked. SS3 lessons are coming later.</p>
             <Link href="/signup" className="pill-outline small">Create an account</Link>
           </article>
         </div>

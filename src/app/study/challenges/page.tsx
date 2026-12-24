@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, Plus, Trophy, Users } from "@/components/icons";
 import Mascot from "@/components/mascot";
-import { CURRICULUM_CLASS } from "@/data/curriculum";
+import { contentClassFor } from "@/data/curriculum";
 import { leaderboard, listChallenges, type BoardEntry, type ChallengeItem } from "@/lib/social/challenges";
 import { classDirectory, listClassmates, listRequests, type ClassEntry, type Classmate, type Request } from "@/lib/social/links";
 import { pageActor } from "@/lib/social/guard";
@@ -41,6 +41,7 @@ export default async function ChallengesPage({ searchParams }: { searchParams: P
     ]);
   } catch { loadFailed = true; }
   const live = settings.presence || settings.chat;
+  const contentClass = contentClassFor(learner.classLevel);
 
   return (
     <PulseProvider enabled={live}>
@@ -55,7 +56,7 @@ export default async function ChallengesPage({ searchParams }: { searchParams: P
       </header>
 
       {typeof notice === "string" && NOTICES[notice] && <p role="status" className="form-success challenge-note">{NOTICES[notice]}</p>}
-      {learner.classLevel !== CURRICULUM_CLASS && <p className="form-success challenge-note">{learner.classLevel} lessons are still being written, so challenges use the {CURRICULUM_CLASS} lessons that are ready.</p>}
+      {learner.classLevel !== contentClass && <p className="form-success challenge-note">{learner.classLevel} lessons are still being written, so challenges use the {contentClass} lessons that are ready.</p>}
       {loadFailed && <p role="alert" className="form-error challenge-note">Your classmates and challenges could not be loaded. Refresh the page to try again.</p>}
 
       {requests.length > 0 && (

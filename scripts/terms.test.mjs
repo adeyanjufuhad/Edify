@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { calendarTermSlug, curriculum, pickTerm } from "../src/data/curriculum.ts";
+import { calendarTermSlug, pickTerm, termsOf } from "../src/data/curriculum.ts";
 
 const at = (iso) => new Date(iso);
-const [first, second, third] = curriculum;
+const [first, second, third] = termsOf("SS1");
 
 test("the calendar term follows the Nigerian session in Lagos time", () => {
   assert.equal(calendarTermSlug(at("2026-09-01T12:00:00Z")), "first-term");

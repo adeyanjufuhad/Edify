@@ -5,9 +5,8 @@ import { database } from "@/lib/db";
 import { paymentSettings } from "@/lib/paystack";
 import { PLAN_NAMES, PLAN_RANK, naira, isPlanId, plansForDisplay } from "@/data/plans";
 import { challengesEnabled } from "@/lib/social/flags";
-import { CURRICULUM_CLASS } from "@/data/curriculum";
-import { catalogFor, listWords } from "@/data/catalog";
-import type { StreamId } from "@/data/streams";
+import { contentClassFor } from "@/data/curriculum";
+import { catalogFor, listWords, type Viewer } from "@/data/catalog";
 import CheckoutForm from "./checkout-form";
 import "./billing.css";
 
@@ -15,8 +14,8 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "Learner plans and payments — Edify" };
 
 // "Chemistry (First Term) and Biology (First Term)": every subject with published lessons that is offered to the
-// learner's department, from the catalog.
-const availableTo = (stream: StreamId | null) => listWords(catalogFor(stream).filter((entry) => entry.ready > 0).map((entry) => `${entry.subject.name} (${entry.term.name})`));
+// learner's class and department, from the catalog.
+const availableTo = (viewer: Viewer) => listWords(catalogFor(viewer).filter((entry) => entry.ready > 0).map((entry) => `${entry.subject.name} (${entry.term.name})`));
 const date = (value: string) => new Intl.DateTimeFormat("en-NG", { day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Lagos" }).format(new Date(value));
 
 export default async function BillingPage({ searchParams }: { searchParams: Promise<{ learner?: string; cancelled?: string }> }) {
@@ -36,7 +35,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
     {!selected ? <p><Link href="/profiles">Add a learner</Link> before choosing a plan.</p> : <>
       <nav className="billing-learners" aria-label="Choose a learner">{profiles.map((profile) => <Link key={profile.id} className="pill-outline small" href={`/billing?learner=${profile.id}`} aria-current={selected.id === profile.id ? "page" : undefined}>{profile.name}</Link>)}</nav>
       <section className="account-card"><h2>{selected.name}’s plan</h2><p>{PLAN_NAMES[selected.plan]}{selected.sponsored ? " · sponsored by your school" : selected.expiresAt ? ` · until ${date(selected.expiresAt)}` : " · the first week of each subject is free, and a plan opens the rest"}</p>
-        <p>Currently available for {selected.name}: {CURRICULUM_CLASS} {availableTo(selected.stream)}. Other classes and subjects will be added as their lessons are ready. Only buy if the available content suits your learner.</p>
+        <p>Currently available for {selected.name}: {contentClassFor(selected.classLevel)} {availableTo(selected)}. Other classes and subjects will be added as their lessons are ready. Only buy if the available content suits your learner.</p>
         {(selected.sponsored || selected.plan === "free") && <Link href="/profiles" className="text-link">{selected.sponsored ? "Open your learner’s study space" : `Try ${selected.name}’s free lessons first`}</Link>}
       </section>
       {!selected.sponsored && <>

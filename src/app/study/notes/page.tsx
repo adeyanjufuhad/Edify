@@ -12,7 +12,7 @@ const dateFormat = new Intl.DateTimeFormat("en-NG", { day: "numeric", month: "sh
 export default async function NotesPage() {
   const learner = await requireAnyLearner();
   const { records, loadFailed } = await loadStudy(learner);
-  const notes = records.filter((record) => record.notes.trim() && lessonOpenTo(record.lessonId, learner.stream));
+  const notes = records.filter((record) => record.notes.trim() && lessonOpenTo(record.lessonId, learner));
 
   return (
     <div className="page">

@@ -1,6 +1,6 @@
 import { Monitor } from "@/components/icons";
 import Mascot from "@/components/mascot";
-import { CURRICULUM_CLASS } from "@/data/curriculum";
+import { contentClassFor } from "@/data/curriculum";
 import { bankSummaries, listAttempts, type AttemptSummary } from "@/lib/cbt";
 import { requireAnyLearner } from "@/lib/session";
 import { hasPlan } from "@/lib/access";
@@ -14,7 +14,8 @@ export const metadata = { title: "CBT tests — Edify" };
 export default async function CbtPage() {
   const learner = await requireAnyLearner();
   if (!hasPlan(learner, "gold")) return <div className="page"><section className="panel"><h1>CBT tests are included in Gold.</h1><p>Ask your parent to choose Gold for timed exam-style tests and a full review of your answers.</p><Link href={`/billing?learner=${learner.id}`} className="pill-button">View plans</Link></section></div>;
-  const banks = bankSummaries(learner.stream);
+  const banks = bankSummaries(learner);
+  const contentClass = contentClassFor(learner.classLevel);
   let attempts: AttemptSummary[] = [];
   let loadFailed = false;
   try { attempts = await listAttempts(learner.id, 8); } catch { loadFailed = true; }
@@ -30,7 +31,7 @@ export default async function CbtPage() {
         </div>
       </header>
 
-      {learner.classLevel !== CURRICULUM_CLASS && <p className="form-success">{learner.classLevel} lessons are still being written, so these tests use the {CURRICULUM_CLASS} lessons that are ready.</p>}
+      {learner.classLevel !== contentClass && <p className="form-success">{learner.classLevel} lessons are still being written, so these tests use the {contentClass} lessons that are ready.</p>}
 
       <div className="cbt-layout">
         <section className="panel" aria-labelledby="cbt-new">

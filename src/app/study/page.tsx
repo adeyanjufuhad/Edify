@@ -21,7 +21,7 @@ function greeting() {
 export default async function DashboardPage() {
   const learner = await requireAnyLearner();
   const { trial, records, loadFailed, term, subjects, rows, upcoming, next, completedCount, ownClass, contentClass } = await loadStudy(learner);
-  const notes = records.filter((record) => record.notes.trim() && lessonOpenTo(record.lessonId, learner.stream));
+  const notes = records.filter((record) => record.notes.trim() && lessonOpenTo(record.lessonId, learner));
   const firstName = learner.name.split(" ")[0];
   const readyQuestions = rows.reduce((sum, row) => sum + (row.lesson?.questions.length ?? 0), 0);
   let attempts: AttemptSummary[] = [];

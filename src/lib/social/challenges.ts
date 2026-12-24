@@ -2,7 +2,8 @@ import "server-only";
 import { randomInt } from "node:crypto";
 import { CHALLENGE_MIN_PLAN } from "@/data/challenges";
 import { PLAN_RANK } from "@/data/plans";
-import { planForLearner, streamForLearner } from "@/lib/profiles";
+import { contentClassFor } from "@/data/curriculum";
+import { planForLearner, viewerForLearner } from "@/lib/profiles";
 import {
   LIMITS, RETENTION_DAYS, challengeStatus, decideWinner, gradePicks, phaseOf, rankBoard, viewerSlot,
   type BoardRow, type ChallengeStatus, type FrozenQuestion, type PlayerPhase, type ViewerSlot,
@@ -90,11 +91,14 @@ export async function getChallenge(learnerId: string, challengeId: string): Prom
 export async function createChallenge(learnerId: string, input: { linkId: string; subjectSlug: string; termSlug: string; count: number; lessonIds?: string[] }): Promise<{ id: string } | { error: string }> {
   const link = await getLinkForLearner(learnerId, input.linkId);
   if (!link || (link.status !== "active" && link.status !== "pending") || !link.otherSwitches.challenges) return { error: "That classmate isn’t available for challenges." };
-  // Both players must be able to open the subject, so it has to be offered to both of their departments.
-  const [myStream, theirStream] = await Promise.all([streamForLearner(learnerId), streamForLearner(link.other.id)]);
-  const subject = challengeSubjects(myStream).find((entry) => entry.slug === input.subjectSlug);
+  // Both players must study the subject, so it has to be offered to both of their departments, from the same class's lessons.
+  const [me, them] = await Promise.all([viewerForLearner(learnerId), viewerForLearner(link.other.id)]);
+  if (!me || !them) return { error: "That classmate isn’t available for challenges." };
+  const contentClass = contentClassFor(me.classLevel);
+  if (contentClassFor(them.classLevel) !== contentClass) return { error: `${link.other.name} is studying ${them.classLevel} lessons, so you can’t take the same test.` };
+  const subject = challengeSubjects(me).find((entry) => entry.slug === input.subjectSlug);
   if (!subject) return { error: "Choose a subject from the list." };
-  if (!challengeSubjects(theirStream).some((entry) => entry.slug === subject.slug)) return { error: `${subject.name} is not part of ${link.other.name}’s department. Choose another subject.` };
+  if (!challengeSubjects(them).some((entry) => entry.slug === subject.slug)) return { error: `${subject.name} is not part of ${link.other.name}’s department. Choose another subject.` };
   const termSlug = input.termSlug === "all" ? null : input.termSlug;
   if (termSlug !== null && !subject.terms.some((term) => term.slug === termSlug)) return { error: "Choose a term from the list." };
   if (!LIMITS.challengeCounts.includes(input.count)) return { error: "Choose how many questions from the list." };
@@ -104,7 +108,7 @@ export async function createChallenge(learnerId: string, input: { linkId: string
   if (!(await withinLimit({ learnerId }, "challenge", LIMITS.challengesPerLearnerPerDay, 86400))) return { error: "That’s enough challenges for today. Try again tomorrow." };
 
   const lessonIds = [...new Set((input.lessonIds ?? []).filter((id) => typeof id === "string" && id.length <= 80))].slice(0, 30);
-  const made = makeChallengePaper(subject.slug, termSlug, input.count, randomInt(1, 2 ** 31), lessonIds);
+  const made = makeChallengePaper(contentClass, subject.slug, termSlug, input.count, randomInt(1, 2 ** 31), lessonIds);
   if ("error" in made) return { error: made.error };
   const row = (await run(sq.createChallengeQuery({
     challengerId: learnerId, opponentId: link.other.id, subjectSlug: subject.slug, subjectName: made.subjectName, termSlug, termName: made.termName,

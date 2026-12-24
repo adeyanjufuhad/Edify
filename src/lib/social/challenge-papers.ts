@@ -1,15 +1,11 @@
 import "server-only";
-import type { StreamId } from "@/data/streams";
+import type { Viewer } from "@/data/catalog";
+import type { ClassLevel } from "@/data/curriculum";
 import { LETTERS, banksFor, buildPaper, cbtBanks, type CbtBank } from "@/lib/cbt";
 import type { FrozenQuestion } from "@/lib/social-rules";
 
 // Challenge papers are built by the CBT engine (seeded, shuffled, spread across the lessons) and then frozen: the
 // questions, option order and answers are copied into the challenge, so both players always get the same paper.
-
-const split = (bank: CbtBank) => {
-  const [termSlug, subjectSlug] = bank.key.split("/");
-  return { termSlug, subjectSlug };
-};
 
 const questionByKey = new Map(cbtBanks.flatMap((bank) => bank.lessons.flatMap((lesson) => lesson.questions.map((question) => [question.key, question] as const))));
 
@@ -17,11 +13,11 @@ export type WeekOption = { id: string; label: string; topic: string; questions: 
 export type SubjectOption = { slug: string; name: string; terms: { slug: string; name: string; questions: number; weeks: WeekOption[] }[] };
 
 // The subjects that have lessons with questions, and the terms of each. Computed from the lessons, never hard-coded.
-// Given a department (stream), only the subjects offered to it are listed.
-export function challengeSubjects(stream: StreamId | null = null): SubjectOption[] {
+// Given a learner, only the subjects of their class and department are listed.
+export function challengeSubjects(viewer: Viewer | null = null): SubjectOption[] {
   const subjects = new Map<string, SubjectOption>();
-  for (const bank of banksFor(stream)) {
-    const { termSlug, subjectSlug } = split(bank);
+  for (const bank of viewer ? banksFor(viewer) : cbtBanks) {
+    const { termSlug, offered: { slug: subjectSlug } } = bank;
     const entry = subjects.get(subjectSlug) ?? { slug: subjectSlug, name: bank.subject, terms: [] };
     entry.terms.push({
       slug: termSlug, name: bank.term, questions: bank.lessons.reduce((sum, lesson) => sum + lesson.questions.length, 0),
@@ -42,8 +38,8 @@ function weeksLabel(lessons: { from: number; to: number }[]) {
 
 // `termSlug` null means every term of the subject that has questions (only offered when there are at least two).
 // `lessonIds` narrows a single term to the weeks the learner ticked; empty means the whole term.
-export function makeChallengePaper(subjectSlug: string, termSlug: string | null, wantedCount: number, seed: number, lessonIds: string[] = []): MadePaper | { error: string } {
-  const banks = cbtBanks.filter((bank) => split(bank).subjectSlug === subjectSlug && (termSlug === null || split(bank).termSlug === termSlug));
+export function makeChallengePaper(classLevel: ClassLevel, subjectSlug: string, termSlug: string | null, wantedCount: number, seed: number, lessonIds: string[] = []): MadePaper | { error: string } {
+  const banks = cbtBanks.filter((bank) => bank.classLevel === classLevel && bank.offered.slug === subjectSlug && (termSlug === null || bank.termSlug === termSlug));
   if (!banks.length) return { error: "There are no questions for that subject and term yet." };
   if (termSlug === null && banks.length < 2) return { error: "Choose a term: this subject only has questions for one term so far." };
   let lessons = banks.flatMap((bank) => bank.lessons);
@@ -60,7 +56,7 @@ export function makeChallengePaper(subjectSlug: string, termSlug: string | null,
   // The database keeps up to 80 characters for this label.
   const fullName = termSlug === null ? "All terms" : lessonIds.length ? `${banks[0].term} · ${weeksLabel(lessons)}` : banks[0].term;
   const termName = fullName.length > 80 ? `${fullName.slice(0, 79)}…` : fullName;
-  const merged: CbtBank = { key: `${termSlug ?? "all"}/${subjectSlug}`, subject: banks[0].subject, term: banks[0].term, lessons };
+  const merged: CbtBank = { ...banks[0], key: `${termSlug ?? "all"}/${subjectSlug}`, lessons };
   const questions = buildPaper({ bank: merged, mode: "term", lessons, range: null, count, shuffle: true, minutes: count, seed });
 
   const paper: FrozenQuestion[] = [];
