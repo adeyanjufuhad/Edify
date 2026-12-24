@@ -142,6 +142,19 @@ export const curriculum: Term[] = [
         { slug: "week-10", label: "Week 10", topic: "Water: hardness, treatment and pollution" },
         { slug: "weeks-11-12", label: "Weeks 11–12", topic: "Revision & examination" },
       ] },
+      { slug: "biology", name: "Biology", weeks: [
+        { slug: "week-1", label: "Week 01", topic: "Tissues and supporting systems" },
+        { slug: "week-2", label: "Week 02", topic: "Nutrition in mammals: diet, teeth and the gut" },
+        { slug: "week-3", label: "Week 03", topic: "Feeding mechanisms and enzymes" },
+        { slug: "week-4", label: "Week 04", topic: "Basic ecological concepts I: habitat, population and community" },
+        { slug: "week-5", label: "Week 05", topic: "Basic ecological concepts II: ecological interactions" },
+        { slug: "week-6", label: "Week 06", topic: "Basic ecological concepts III: sampling populations" },
+        { slug: "week-7", label: "Week 07", topic: "Functions in the ecosystem" },
+        { slug: "week-8", label: "Week 08", topic: "Energy transformation in nature" },
+        { slug: "week-9", label: "Week 09", topic: "Relevance of Biology to agriculture I: crops and soil" },
+        { slug: "week-10", label: "Week 10", topic: "Relevance of Biology to agriculture II: animals, pests and processing" },
+        { slug: "weeks-11-12", label: "Weeks 11–12", topic: "Revision & examination" },
+      ] },
       // Lagos State unified scheme, SSS1 Second Term (English Studies). For every department.
       { slug: "english", name: "English Language", weeks: [
         { slug: "week-1", label: "Week 01", topic: "Traditional religion words; tense forms; supporting details" },
