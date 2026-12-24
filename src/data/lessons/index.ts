@@ -94,6 +94,17 @@ import { mat2Week8 } from "./mathematics/second-term/week-8";
 import { mat2Week9 } from "./mathematics/second-term/week-9";
 import { mat2Week10 } from "./mathematics/second-term/week-10";
 import { mat2Weeks1112 } from "./mathematics/second-term/weeks-11-12";
+import { phy2Week1 } from "./physics/second-term/week-1";
+import { phy2Week2 } from "./physics/second-term/week-2";
+import { phy2Week3 } from "./physics/second-term/week-3";
+import { phy2Week4 } from "./physics/second-term/week-4";
+import { phy2Week5 } from "./physics/second-term/week-5";
+import { phy2Week6 } from "./physics/second-term/week-6";
+import { phy2Week7 } from "./physics/second-term/week-7";
+import { phy2Week8 } from "./physics/second-term/week-8";
+import { phy2Week9 } from "./physics/second-term/week-9";
+import { phy2Week10 } from "./physics/second-term/week-10";
+import { phy2Weeks1112 } from "./physics/second-term/weeks-11-12";
 
 // To publish a lesson: create its data file, then register it here under
 // "<term>/<subject>/<week slug>" (the slugs used in src/data/curriculum.ts).
@@ -174,6 +185,17 @@ export const lessons: Record<string, Lesson> = {
   "second-term/mathematics/week-9": mat2Week9,
   "second-term/mathematics/week-10": mat2Week10,
   "second-term/mathematics/weeks-11-12": mat2Weeks1112,
+  "second-term/physics/week-1": phy2Week1,
+  "second-term/physics/week-2": phy2Week2,
+  "second-term/physics/week-3": phy2Week3,
+  "second-term/physics/week-4": phy2Week4,
+  "second-term/physics/week-5": phy2Week5,
+  "second-term/physics/week-6": phy2Week6,
+  "second-term/physics/week-7": phy2Week7,
+  "second-term/physics/week-8": phy2Week8,
+  "second-term/physics/week-9": phy2Week9,
+  "second-term/physics/week-10": phy2Week10,
+  "second-term/physics/weeks-11-12": phy2Weeks1112,
   "second-term/further-mathematics/weeks-1-2": fm2Weeks12,
   "second-term/further-mathematics/week-3": fm2Week3,
   "second-term/further-mathematics/week-4": fm2Week4,
