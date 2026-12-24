@@ -12,8 +12,8 @@ The existing lessons follow the Lagos State unified scheme of work for SSS1. The
 | Further Mathematics | Already written (before this work) | Lagos scheme, see the existing lessons |
 | Mathematics | Written: weeks 1–10 and revision & examination | syllabus.ng full list; schoolings.org unified SS1–3 page agrees on the core topics |
 | Physics | Written: weeks 1–10 and revision & examination | syllabus.ng full list; schoolings.org unified SS1–3 page agrees on work, energy and power, and on heat. Electric charges appears on syllabus.ng only (see uncertain items) |
-| Chemistry | **Not written, waiting for the school's list** | The scheme's three separation-technique weeks repeat First Term weeks 6–7 (Separation Techniques) almost topic for topic |
-| Biology | **Not written, waiting for the school's list** | The two best sources disagree on the topics, and the schoolings.org unified page lists no SS1 Biology at all |
+| Chemistry | Written on branch `claude/ss1-second-term-chem-bio`: weeks 1–3, weeks 4–6 combined, weeks 7–10 and revision & examination | syllabus.ng list, as the owner chose ("Use the online list"). Weeks 4–6 are one combined lesson that recaps First Term weeks 6–7 and adds new work |
+| Biology | Written on branch `claude/ss1-second-term-chem-bio`: weeks 1–10 and revision & examination | syllabus.ng list, as the owner chose ("Use the online list"). Nutrition in mammals goes beyond First Term week 10 |
 
 ## Sources
 
@@ -101,8 +101,14 @@ Sources 1 and 3 share the tissue, ecology, energy and agriculture topics. They d
 - **syllabus.ng's text for some topics is garbled or cut off** (for example "Frostation" in the chemistry scheme). Where a topic was unclear, it was left out.
 - **Lagos State Ministry of Education PDF:** not found. Checking the school's own list, or the ministry's document, would settle the uncertain items above.
 
+## Owner decision
+
+The owner was asked which topic lists to follow for Chemistry and Biology and answered: "Use the online list". So both subjects follow the syllabus.ng week order given above, not the schoolings.org Biology note. Chemistry weeks 4–6 are written as one combined lesson: a short recap of First Term weeks 6–7, then new work on choosing and combining methods for a given mixture. Biology nutrition in mammals builds on First Term week 10 (animal nutrition) and does not repeat it.
+
+The Chemistry and Biology lessons were written on the branch `claude/ss1-second-term-chem-bio`, which builds on the Maths and Physics branch (PR #1). The uncertain items above still apply: the official Lagos PDF has not been checked.
+
 ## Questions for the owner
 
-1. Chemistry: should the Second Term separation weeks (4–6) be skipped, revisited as a short review of First Term, or replaced with the school's own sequence? The rest of the term is ready to write once that is decided.
-2. Biology: the school's Second Term Biology topic list would settle which of the two sources is right.
+1. Chemistry (answered): weeks 4–6 are one combined lesson, a short recap of First Term plus new work on combining methods, as set out in the owner decision above.
+2. Biology (answered): the owner chose the syllabus.ng list. The school's own list would still settle the topic order if it differs.
 3. Physics: does the school teach electric charges in the Second Term? If not, weeks 7–9 should be dropped.

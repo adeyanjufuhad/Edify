@@ -131,6 +131,17 @@ export const curriculum: Term[] = [
         { slug: "week-10", label: "Week 10", topic: "Overview of the term's work" },
         { slug: "weeks-11-12", label: "Weeks 11–12", topic: "Revision & examination" },
       ] },
+      { slug: "chemistry", name: "Chemistry", weeks: [
+        { slug: "week-1", label: "Week 01", topic: "Gas laws I: Boyle's law and the kelvin scale" },
+        { slug: "week-2", label: "Week 02", topic: "Gas laws II: Charles' law, the pressure law and the combined gas law" },
+        { slug: "week-3", label: "Week 03", topic: "Gas laws III: Avogadro's law, molar volume and the ideal gas equation" },
+        { slug: "weeks-4-6", label: "Weeks 04–06", topic: "Separation techniques combined: choosing and combining methods" },
+        { slug: "week-7", label: "Week 07", topic: "Acids: properties, reactions and safe dilution" },
+        { slug: "week-8", label: "Week 08", topic: "Bases, alkalis and the pH scale" },
+        { slug: "week-9", label: "Week 09", topic: "Salts: solubility, deliquescence, hygroscopy and efflorescence" },
+        { slug: "week-10", label: "Week 10", topic: "Water: hardness, treatment and pollution" },
+        { slug: "weeks-11-12", label: "Weeks 11–12", topic: "Revision & examination" },
+      ] },
       // Lagos State unified scheme, SSS1 Second Term (English Studies). For every department.
       { slug: "english", name: "English Language", weeks: [
         { slug: "week-1", label: "Week 01", topic: "Traditional religion words; tense forms; supporting details" },
