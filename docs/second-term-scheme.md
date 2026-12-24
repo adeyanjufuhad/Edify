@@ -82,7 +82,7 @@ Sources 1, 2 and 3 agree on the gas laws, acids and bases, and the separation to
 
 Source 3 also lists Dalton's law of partial pressure and kinetic theory. Source 2 lists the separation topics in garbled form.
 
-## Biology: week by week (not written)
+## Biology: week by week (written on branch `claude/ss1-second-term-chem-bio`)
 
 Sources 1 and 3 disagree on the topics for this term, and source 2 has no SS1 Biology.
 
@@ -90,7 +90,7 @@ Sources 1 and 3 disagree on the topics for this term, and source 2 has no SS1 Bi
 - Source 3 (schoolings.org lesson note): Tissues and Supporting Systems II; Basic Ecological Concepts (two parts); Functional Ecosystem; Energy Transformation in Nature; Relevance of Biology to Agriculture (two parts); Micro-organisms Around Us; Micro-organisms in Action; Towards Better Health; an SS1 Second Term examination (mock). It has no week numbers and no revision week.
 - Source 2 (schoolings.org unified page): no SS1 Biology entries.
 
-Sources 1 and 3 share the tissue, ecology, energy and agriculture topics. They differ on nutrition in mammals and enzymes (source 1 only), and on micro-organisms and health (source 3 only). Source 1's nutrition weeks also repeat First Term week 10 (Animal Nutrition: heterotrophic nutrition), so the two lists cannot both be the Second Term scheme. Biology is therefore not written.
+Sources 1 and 3 share the tissue, ecology, energy and agriculture topics. They differ on nutrition in mammals and enzymes (source 1 only), and on micro-organisms and health (source 3 only). Source 1's nutrition weeks also repeat First Term week 10 (Animal Nutrition: heterotrophic nutrition), so the two lists cannot both be the Second Term scheme. The owner then chose the syllabus.ng list (see the owner decision below), and Biology has been written on that list.
 
 ## Uncertain items
 
